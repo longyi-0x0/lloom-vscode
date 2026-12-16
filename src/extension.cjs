@@ -22,6 +22,15 @@ function activate(context) {
       };
       const ready = webview.onDidReceiveMessage(message => {
         if (message === "ready") sendDocument();
+        if (message?.type === "openSource" && Number.isSafeInteger(message.line)) {
+          const line = Math.max(0, Math.min(document.lineCount - 1, message.line - 1));
+          const character = document.lineAt(line).firstNonWhitespaceCharacterIndex;
+          const selection = new vscode.Range(line, character, line, character);
+          const editor = vscode.window.visibleTextEditors.find(editor =>
+            editor.document === document && editor.viewColumn !== panel.viewColumn);
+          const viewColumn = editor?.viewColumn ?? vscode.ViewColumn.Beside;
+          void vscode.window.showTextDocument(document, { viewColumn, selection });
+        }
       });
       const changes = vscode.workspace.onDidChangeTextDocument(event => {
         if (event.document === document) sendDocument();
@@ -34,7 +43,7 @@ function activate(context) {
       const script = webview.asWebviewUri(vscode.Uri.joinPath(assets, "webview.js"));
       const css = webview.asWebviewUri(vscode.Uri.joinPath(assets, "webview.css"));
       webview.html = `<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

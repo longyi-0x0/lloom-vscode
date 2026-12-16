@@ -1,0 +1,279 @@
+import { Panel, Header, Footer, BuildTrend, Metric, Badge, Signal, Button } from "../node_modules/@lonyi/lloom-ui/docs/panel.lloom"
+import { GalleryView } from "../node_modules/@lonyi/lloom-ui/docs/gallery.lloom"
+
+/// Dark Modern 示例。宿主提供标签、路径和状态栏。界面颜色跟随 VS Code，稿件保留原色。
+token Workbench = {
+  Editor: #1f1f1f
+  Bar: #181818
+  Border: #2b2b2b
+  Field: #313131
+  Line: #454545
+  Text: #cccccc
+  Hint: #9d9d9d
+  Focus: #0078d4
+  Symbol: #75beff
+}
+
+/// 打开文件默认显示全部缩略图。目录按分组展开，点多状态组件并排看全部状态，点状态直接预览，点全部组件返回总览。
+@gallery("VS Code")
+region GalleryPreview "组件画廊" (900, 600) {
+  layer Sidebar {
+    rect background (0, 0, 183, 600) { fill: Workbench.Bar }
+  }
+
+  layer Canvas {
+    rect editor (0, 0, 900, 600) { fill: Workbench.Editor }
+    rect bar (0, 0, 900, 33) { fill: Workbench.Bar }
+    rect border (0, 33, 900, 1) { fill: Workbench.Border }
+    path @"source" "M839 12 L834 17 L839 22 M848 12 L853 17 L848 22 M845 10 L842 24" { fill: "none" stroke: Workbench.Text strokeWidth: 1.4 }
+    text sourceLabel (859, 21) "源码" { size: 12 color: Workbench.Text }
+  }
+
+  layer Catalog {
+    Catalog tree (0, 0, 184, 600)
+  }
+
+  layer Gallery {
+    rect background (0, 0, 900, 600) { fill: Workbench.Editor }
+    rect bar (0, 0, 900, 34) { fill: Workbench.Bar }
+    text title (198, 22) "全部组件" { size: 13 weight: 600 color: Workbench.Text }
+    text counts (268, 22) "8 个组件 · 9 个状态" { size: 12 color: Workbench.Hint }
+    rect input (659.5, 5.5, 228, 23) { fill: Workbench.Field stroke: Workbench.Line radius: 2 }
+    path @"lens" "M678 15 A5 5 0 1 1 668 15 A5 5 0 1 1 678 15 M677 19 L682 24" { fill: "none" stroke: Workbench.Hint }
+    text placeholder (690, 21) "筛选组件或状态" { size: 12 color: Workbench.Hint }
+    rect sidebar (0, 0, 183, 600) { fill: Workbench.Bar }
+    rect selection (0, 5, 183, 24) { fill: #04395e }
+    text group0 (198, 56) "未分组" { size: 12 color: Workbench.Hint }
+    rect rule0 (260, 52, 628, 1) { fill: Workbench.Border }
+    Tile itemPanel (198, 66, 220, 147) { label: "发布面板" detail: "完整画面  ·  仅发布面板  ·  仅背景" }
+    Tile itemHeader (433, 66, 220, 147) { label: "面板标题" detail: "632 × 56" }
+    Tile itemFooter (668, 66, 220, 147) { label: "操作栏" detail: "完整操作栏  ·  只读预览" }
+    text group1 (198, 241) "数据展示" { size: 12 color: Workbench.Hint }
+    rect rule1 (260, 237, 628, 1) { fill: Workbench.Border }
+    Tile itemBuildTrend (198, 251, 220, 147) { label: "构建趋势" detail: "完整趋势  ·  趋势摘要" }
+    Tile itemMetric (433, 251, 220, 147) { label: "指标卡片" detail: "200 × 104" }
+    Tile itemSignal (668, 251, 220, 147) { label: "Signal" detail: "24 × 24" }
+    text group2 (198, 426) "基础控件" { size: 12 color: Workbench.Hint }
+    rect rule2 (260, 422, 628, 1) { fill: Workbench.Border }
+    Tile itemBadge (198, 436, 220, 147) { label: "徽标" detail: "144 × 32" }
+    Tile itemButton (433, 436, 220, 147) { label: "按钮" detail: "Primary  ·  Secondary" }
+    Panel panel (240, 71.4, 136, 91.2) { state: "Full" }
+    Header header (444.25, 108.25, 197.5, 17.5)
+    Footer footer (679.25, 109.1875, 197.5, 15.625) { state: "Full" }
+    BuildTrend trend (209.25, 277.625, 197.5, 48.75) { state: "Full" }
+    Metric metric (463, 260.4, 160, 83.2)
+    Signal signal (766, 290, 24, 24)
+    Badge badge (236, 471, 144, 32)
+    Button primary (448, 469, 90, 36) { state: "Primary" }
+    Button secondary (548, 469, 90, 36) { state: "Secondary" }
+  }
+
+  /// 多状态组件按声明顺序排列。选中缩略图或树中的状态后放大查看。
+  layer Compare {
+    rect selected (0, 63, 183, 22) { fill: #04395e }
+    text name (198, 22) "发布面板" { size: 13 color: Workbench.Text }
+    text count (268, 22) "Panel  ·  3 个状态" { size: 12 color: Workbench.Hint }
+    rect first (198, 50, 338, 236) { fill: #252526 stroke: #363636 radius: 3 }
+    rect second (550, 50, 338, 236) { fill: #252526 stroke: #363636 radius: 3 }
+    rect third (198, 324, 338, 236) { fill: #252526 stroke: #363636 radius: 3 }
+    Panel full (214, 65.4, 306, 205.2) { state: "Full" }
+    Panel dashboard (566, 65.4, 306, 205.2) { state: "DashboardOnly" }
+    Panel background (214, 339.4, 306, 205.2) { state: "BackgroundOnly" }
+    text fullLabel (198, 306) "完整画面" { size: 13 color: Workbench.Text }
+    text dashboardLabel (550, 306) "仅发布面板" { size: 13 color: Workbench.Text }
+    text backgroundLabel (198, 580) "仅背景" { size: 13 color: Workbench.Text }
+  }
+
+  layer PanelSelection {
+    rect selected (0, 85, 183, 22) { fill: #04395e }
+    text pathName (198, 22) "发布面板  ›  完整画面" { size: 13 color: Workbench.Text }
+  }
+
+  layer Single {
+    rect selected (0, 107, 183, 22) { fill: #04395e }
+    text pathName (198, 22) "发布面板  ›  仅发布面板" { size: 13 color: Workbench.Text }
+    text size (814, 21) "680 × 456" { size: 12 align: end color: Workbench.Hint }
+    Panel panel (202, 89, 680, 456) { state: "DashboardOnly" }
+  }
+
+  layer PanelSize {
+    text size (742, 21) "680 × 456" { size: 12 align: end color: Workbench.Hint }
+  }
+
+  layer LayerToggle {
+    path @"stack" "M770 10 L778 14 L770 18 L762 14 Z M762 17 L770 21 L778 17 M762 20 L770 24 L778 20" { fill: "none" stroke: Workbench.Text strokeWidth: 1.2 }
+    text layers (784, 21) "分层" { size: 12 color: Workbench.Text }
+    rect divider (821, 10, 1, 14) { fill: Workbench.Line }
+  }
+
+  layer Composite {
+    Panel panel (202, 89, 680, 456) { state: "Full" }
+  }
+
+  layer LargeArtwork {
+    path @"showCatalog" "M10 10 H26 V24 H10 Z M16 10 V24" { fill: "none" stroke: Workbench.Text }
+    text name (37, 21) "GalleryView" { size: 13 color: Workbench.Text }
+    text stateName (128, 21) "根目录组件" { size: 13 color: Workbench.Text }
+    text size (814, 21) "1200 × 760" { size: 12 align: end color: Workbench.Hint }
+    GalleryView gallery (15, 42, 870, 551) { state: "RootComponents" }
+  }
+
+  layer StatelessArtwork {
+    rect selected (0, 151, 183, 22) { fill: #04395e }
+    text name (198, 21) "面板标题" { size: 13 color: Workbench.Text }
+    text size (814, 21) "632 × 56" { size: 12 align: end color: Workbench.Hint }
+    Header header (226, 289, 632, 56)
+  }
+
+  layer Layers {
+    rect pressed (755.5, 5.5, 59, 23) { fill: #243b50 stroke: Workbench.Focus radius: 3 }
+    text size (699, 21) "680 × 456" { size: 12 align: end color: Workbench.Hint }
+    path @"resetView" "M721 17 A6 6 0 1 0 723 12 L720 15 M720 10 V15 H725" { fill: "none" stroke: Workbench.Text strokeWidth: 1.3 }
+    Panel rear (367, 208, 510, 342) { state: "BackgroundOnly" }
+    Panel front (206, 84, 510, 342) { state: "DashboardOnly" }
+    path @"guides" "M206 426 L367 550 M716 84 L877 208" { fill: "none" stroke: Workbench.Line }
+    text foreground (215, 75) "02  发布面板" { size: 12 color: Workbench.Hint }
+    text background (876, 571) "01  画布背景" { size: 12 color: Workbench.Hint align: end }
+  }
+
+  /// 在宿主文本编辑器中定位到状态声明，无状态时定位到 Region。
+  layer Source {
+    rect background (0, 0, 900, 600) { fill: Workbench.Editor }
+    SourceEditor source (0, 0, 499, 600)
+    rect highlight (499, 49, 401, 22) { fill: #2b2b2b }
+  }
+
+  layer EmptyFile {
+    text message (450, 321) "当前文件没有声明 Region" { size: 13 color: Workbench.Hint align: middle }
+  }
+
+  layer Diagnostics {
+    text message (450, 294) "无法预览当前文件" { size: 13 color: Workbench.Hint align: middle }
+    rect border (0, 546, 900, 1) { fill: Workbench.Line }
+    path @"expanded" "M10 558 L15 563 L20 558" { fill: "none" stroke: Workbench.Text }
+    text summary (28, 565) "诊断 (1)" { size: 12 color: Workbench.Text }
+    path @"error" "M21 586 A6 6 0 1 1 9 586 A6 6 0 1 1 21 586 M12 583 L18 589 M18 583 L12 589" { fill: "none" stroke: #f48771 }
+    text issue (28, 590) "无法解析导入 ./icons.lloom" { size: 13 color: Workbench.Text }
+    text location (203, 590) "toolbar.lloom:1" { size: 12 color: Workbench.Hint }
+  }
+
+  layer Split {
+    SplitPreview left (0, 0, 400, 600)
+    rect divider (400, 0, 1, 600) { fill: Workbench.Line }
+    SourceEditor right (401, 0, 499, 600)
+  }
+
+  state Overview "全部组件" { Gallery Catalog }
+  state Compare "发布面板 · 全部状态" { Canvas Sidebar Compare Catalog }
+  state Composite "合成预览" { Canvas Sidebar PanelSelection PanelSize LayerToggle Composite Catalog }
+  state ChooseState "切换状态 · 仅发布面板" { Canvas Sidebar Single Catalog }
+  state Fit "收起目录 · 大画面" { Canvas LargeArtwork }
+  state Preview "分层预览" { Canvas Sidebar PanelSelection Layers LayerToggle Catalog }
+  state Split "分屏 · 对照源码" { Split }
+  state Stateless "无状态组件" { Canvas Sidebar StatelessArtwork Catalog }
+  state Source "定位源码" { Source }
+  state Empty "空文件" { Canvas EmptyFile }
+  state Diagnostics "导入诊断" { Canvas Diagnostics }
+}
+
+/// 窄屏详情收起目录，点击左上角目录图标重新展开。
+@gallery("VS Code")
+region SplitPreview "分屏预览" (400, 600) {
+  layer Compact {
+    rect editor (0, 0, 400, 600) { fill: Workbench.Editor }
+    rect bar (0, 0, 400, 33) { fill: Workbench.Bar }
+    rect border (0, 33, 400, 1) { fill: Workbench.Border }
+    path @"showCatalog" "M10 10 H26 V24 H10 Z M16 10 V24" { fill: "none" stroke: Workbench.Text }
+    text current (37, 21) "发布面板  ›  完整画面" { size: 13 color: Workbench.Text }
+    path @"stack" "M345 10 L353 14 L345 18 L337 14 Z M337 17 L345 21 L353 17 M337 20 L345 24 L353 20" { fill: "none" stroke: Workbench.Text strokeWidth: 1.2 }
+    path @"source" "M375 12 L370 17 L375 22 M384 12 L389 17 L384 22 M381 10 L378 24" { fill: "none" stroke: Workbench.Text strokeWidth: 1.4 }
+    Panel panel (8.75, 188.75, 382.5, 256.5) { state: "Full" }
+  }
+}
+
+region SourceEditor (499, 600) {
+  layer Code {
+    rect editor (0, 0, 499, 600) { fill: Workbench.Editor }
+    rect currentLine (0, 49, 499, 22) { fill: #2b2b2b }
+    text lines (38, 43) "14" { align: end size: 13 color: Workbench.Hint }
+    text closing (76, 43) "}" { size: 14 color: Workbench.Text }
+    text selected (38, 65) "15" { align: end size: 13 color: Workbench.Text }
+    rect cursor (75, 51, 2, 18) { fill: Workbench.Text }
+    text declaration (76, 65) "state Full \"完整画面\" { Background Dashboard }" { size: 14 color: Workbench.Text }
+    text next (38, 87) "16" { align: end size: 13 color: Workbench.Hint }
+    text front (76, 87) "state DashboardOnly \"仅发布面板\" { Dashboard }" { size: 14 color: Workbench.Text }
+    text last (38, 109) "17" { align: end size: 13 color: Workbench.Hint }
+    text rear (76, 109) "state BackgroundOnly \"仅背景\" { Background }" { size: 14 color: Workbench.Text }
+    text end (38, 131) "18" { align: end size: 13 color: Workbench.Hint }
+    text closingRegion (56, 131) "}" { size: 14 color: Workbench.Text }
+  }
+
+}
+
+/// 点击左上角目录图标收起。组件和状态独立定位，分组、组件均可折叠。
+region Catalog (184, 600) {
+  layer Rows {
+    rect border (183, 0, 1, 600) { fill: Workbench.Border }
+    path @"sidebar" "M10 10 H26 V24 H10 Z M16 10 V24" { fill: "none" stroke: Workbench.Text }
+    text all (36, 22) "全部组件" { size: 13 color: Workbench.Text }
+    text total (170, 22) "8" { size: 12 align: end color: Workbench.Hint }
+    path @"fold0" "M9 49 l5 5 l5 -5" { fill: "none" stroke: Workbench.Text }
+    text group0 (26, 56) "未分组" { size: 12 color: Workbench.Hint }
+    path @"foldPanel" "M23 72 l4 4 l4 -4" { fill: "none" stroke: Workbench.Text }
+    path @"iconPanel" "M43 68 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text namePanel (56, 79) "发布面板" { size: 13 color: Workbench.Text }
+    rect guidePanel (42, 85, 1, 66) { fill: Workbench.Line }
+    path @"markPanel0" "M56 91 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text statePanel0 (71, 101) "完整画面" { size: 13 color: Workbench.Text }
+    path @"markPanel1" "M56 113 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text statePanel1 (71, 123) "仅发布面板" { size: 13 color: Workbench.Text }
+    path @"markPanel2" "M56 135 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text statePanel2 (71, 145) "仅背景" { size: 13 color: Workbench.Text }
+    path @"iconHeader" "M43 156 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text nameHeader (56, 167) "面板标题" { size: 13 color: Workbench.Text }
+    path @"foldFooter" "M23 182 l4 4 l4 -4" { fill: "none" stroke: Workbench.Text }
+    path @"iconFooter" "M43 178 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text nameFooter (56, 189) "操作栏" { size: 13 color: Workbench.Text }
+    rect guideFooter (42, 195, 1, 44) { fill: Workbench.Line }
+    path @"markFooter0" "M56 201 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text stateFooter0 (71, 211) "完整操作栏" { size: 13 color: Workbench.Text }
+    path @"markFooter1" "M56 223 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text stateFooter1 (71, 233) "只读预览" { size: 13 color: Workbench.Text }
+    path @"fold1" "M9 255 l5 5 l5 -5" { fill: "none" stroke: Workbench.Text }
+    text group1 (26, 262) "数据展示" { size: 12 color: Workbench.Hint }
+    path @"foldBuildTrend" "M23 278 l4 4 l4 -4" { fill: "none" stroke: Workbench.Text }
+    path @"iconBuildTrend" "M43 274 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text nameBuildTrend (56, 285) "图表 / 构建趋势" { size: 13 color: Workbench.Text }
+    rect guideBuildTrend (42, 291, 1, 44) { fill: Workbench.Line }
+    path @"markBuildTrend0" "M56 297 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text stateBuildTrend0 (71, 307) "完整趋势" { size: 13 color: Workbench.Text }
+    path @"markBuildTrend1" "M56 319 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text stateBuildTrend1 (71, 329) "趋势摘要" { size: 13 color: Workbench.Text }
+    path @"iconMetric" "M43 340 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text nameMetric (56, 351) "指标卡片" { size: 13 color: Workbench.Text }
+    path @"iconSignal" "M43 362 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text nameSignal (56, 373) "Signal" { size: 13 color: Workbench.Text }
+    path @"fold2" "M9 395 l5 5 l5 -5" { fill: "none" stroke: Workbench.Text }
+    text group2 (26, 402) "基础控件" { size: 12 color: Workbench.Hint }
+    path @"iconBadge" "M43 414 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text nameBadge (56, 425) "徽标" { size: 13 color: Workbench.Text }
+    path @"foldButton" "M23 440 l4 4 l4 -4" { fill: "none" stroke: Workbench.Text }
+    path @"iconButton" "M43 436 l6 6 l-6 6 l-6 -6 Z" { fill: "none" stroke: Workbench.Symbol }
+    text nameButton (56, 447) "按钮" { size: 13 color: Workbench.Text }
+    rect guideButton (42, 453, 1, 44) { fill: Workbench.Line }
+    path @"markButton0" "M56 459 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text stateButton0 (71, 469) "Primary" { size: 13 color: Workbench.Text }
+    path @"markButton1" "M56 481 h7 v10 l-3.5 -2 l-3.5 2 Z" { fill: "none" stroke: #c8a6e8 }
+    text stateButton1 (71, 491) "Secondary" { size: 13 color: Workbench.Text }
+  }
+}
+
+region Tile (220, 147) {
+  prop label = ""
+  prop detail = ""
+  layer Content {
+    rect surface (0.5, 0.5, 219, 101) { fill: #252526 stroke: #363636 radius: 3 }
+    text name (1, 121) label { size: 13 weight: 600 color: Workbench.Text }
+    text states (1, 140) detail { size: 12 color: Workbench.Hint }
+  }
+}

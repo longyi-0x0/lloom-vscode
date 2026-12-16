@@ -1,8 +1,10 @@
 # lloom Gallery for VS Code
 
-Open a `.lloom` file in VS Code to preview its regions and states with lloom Gallery. The gallery shows every region in the file and uses `@gallery("Group/Subgroup")` to organize the sidebar. To edit the source, use **Reopen Editor With… → Text Editor**.
+Open a `.lloom` file in VS Code to see all its regions in lloom Gallery. Filter the thumbnails by region or state, or navigate with the collapsible catalog. Open a region with multiple states to compare them, then select a state for a larger preview. The detail toolbar can open the corresponding source declaration beside the gallery and show an interactive layer stack when multiple layers are visible. The preview follows your VS Code theme.
 
-The gallery lists regions declared in the open file. Relative imports from local `.lloom` files are resolved from the file that declares each import.
+The gallery lists regions declared in the open file. Relative imports from local `.lloom` files are resolved from the file that declares each import. The preview also resolves npm package subpaths for installed packages that export `.lloom` files. Resolution starts from the importing file, so a project can use its own dependency versions.
+
+[Gallery design](docs/gallery.lloom) illustrates the single-file preview, including its empty and diagnostic states.
 
 ## Development
 
