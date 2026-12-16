@@ -14,6 +14,19 @@ function compareVersions(left, right) {
   return left[0] - right[0] || left[1] - right[1] || left[2] - right[2];
 }
 
+async function packageExists(version) {
+  const gallery = "https://marketplace.visualstudio.com/_apis/public/gallery";
+  const path = `publishers/${manifest.publisher}/vsextensions/${manifest.name}/${version}/vspackage`;
+  const response = await fetch(`${gallery}/${path}`, {
+    headers: { Range: "bytes=0-0", "Cache-Control": "no-cache" },
+    signal: AbortSignal.timeout(20_000),
+  });
+  await response.body?.cancel();
+  if (response.status === 404) return false;
+  if (!response.ok) throw new Error(`Marketplace package check for ${version} failed with HTTP ${response.status}`);
+  return true;
+}
+
 const declared = stableVersion(manifest.version);
 const response = await fetch("https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery", {
   method: "POST",
@@ -39,4 +52,6 @@ const published = stableVersion(latest);
 const next = compareVersions(declared, published) > 0
   ? declared
   : [published[0], published[1], published[2] + 1];
+// A VSIX can be downloadable before the public version list has caught up.
+while (await packageExists(next.join("."))) next[2]++;
 console.log(next.join("."));
