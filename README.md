@@ -15,3 +15,5 @@ To build an installable extension, run `npx @vscode/vsce package` after installi
 GitHub Actions packages the extension on pull requests and pushes to `main`. To publish a stable release, update `package.json` and `package-lock.json`, commit the version bump, and push the matching tag (for example, `v0.1.2`).
 
 Marketplace Trusted Publishing uses publisher `longyi` and authorizes repository `longyi-0x0/lloom-vscode`, workflow `publish.yml`, with the environment field left blank. The publishing job uses OIDC.
+
+To verify or activate the Marketplace policy without releasing a version, run the **VS Code extension** workflow manually on `main`.

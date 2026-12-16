@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -53,3 +54,37 @@ jobs:
         with:
           name: lloom-vsix
       - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath lloom.vsix
+
+  verify-marketplace:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Verify Marketplace OIDC authorization
+        run: |
+          node --input-type=module <<'NODE'
+          const tokenUrl = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          tokenUrl.searchParams.set('audience', 'marketplace.visualstudio.com');
+          const identity = await fetch(tokenUrl, {
+            headers: { Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+          });
+          if (!identity.ok) throw new Error('GitHub OIDC request failed with HTTP ' + identity.status);
+          const { value } = await identity.json();
+
+          const marketplace = await fetch('https://marketplace.visualstudio.com/_apis/gallery/token?api-version=7.2-preview.1', {
+            method: 'POST',
+            headers: {
+              Authorization: 'FederatedToken ' + value,
+              'Content-Type': 'application/json',
+              'User-Agent': 'vsce',
+            },
+            body: JSON.stringify({ publisherName: 'longyi' }),
+          });
+          if (!marketplace.ok) throw new Error('Marketplace OIDC exchange failed with HTTP ' + marketplace.status);
+          if (!(await marketplace.json()).credential) throw new Error('Marketplace did not return a credential');
+          console.log('Marketplace OIDC authorization verified');
+          NODE
