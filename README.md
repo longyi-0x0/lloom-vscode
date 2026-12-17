@@ -4,6 +4,8 @@ Open a `.lloom` file in VS Code to see all its regions in lloom Gallery. Filter 
 
 The gallery lists regions declared in the open file. Relative imports from local `.lloom` files are resolved from the file that declares each import. The preview also resolves npm package subpaths for installed packages that export `.lloom` files. Resolution starts from the importing file, so a project can use its own dependency versions.
 
+The extension also contributes a Copilot Chat Agent Skill for Lloom DSL work. It directs Copilot to the [canonical lloom-document skill and references](https://github.com/longyi-0x0/lloom/tree/main/skills/lloom-document) when creating or editing `.lloom` syntax.
+
 [Gallery design](docs/gallery.lloom) illustrates the single-file preview, including its empty and diagnostic states.
 
 ## Development

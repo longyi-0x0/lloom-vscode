@@ -1,7 +1,7 @@
 {
   "name": "lloom-vscode",
   "displayName": "lloom Gallery",
-  "description": "Open .lloom files as an interactive component gallery.",
+  "description": "Open .lloom files as an interactive component gallery, with Copilot guidance for the Lloom DSL.",
   "version": "0.1.2",
   "publisher": "longyi",
   "license": "MIT",
@@ -25,6 +25,11 @@
         ],
         "priority": "default"
       }
+    ],
+    "chatSkills": [
+      {
+        "path": "./skills/lloom-document/SKILL.md"
+      }
     ]
   },
   "scripts": {
@@ -40,6 +45,7 @@
     "dist/webview.js",
     "dist/webview.css",
     "dist/extension.cjs",
+    "skills/lloom-document/SKILL.md",
     "LICENSE"
   ]
 }
