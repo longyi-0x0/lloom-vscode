@@ -125,15 +125,23 @@ region GalleryPreview "组件画廊" (900, 600) {
     Header header (226, 289, 632, 56)
   }
 
+  /// 默认倾斜视角沿画板法线展开各层，导线连接前后层的对应角。拖动或按方向键旋转，复位回到默认视角。
   layer Layers {
     rect pressed (755.5, 5.5, 59, 23) { fill: #243b50 stroke: Workbench.Focus radius: 3 }
     text size (699, 21) "680 × 456" { size: 12 align: end color: Workbench.Hint }
     path @"resetView" "M721 17 A6 6 0 1 0 723 12 L720 15 M720 10 V15 H725" { fill: "none" stroke: Workbench.Text strokeWidth: 1.3 }
-    Panel rear (367, 208, 510, 342) { state: "BackgroundOnly" }
-    Panel front (206, 84, 510, 342) { state: "DashboardOnly" }
-    path @"guides" "M206 426 L367 550 M716 84 L877 208" { fill: "none" stroke: Workbench.Line }
-    text foreground (215, 75) "02  发布面板" { size: 12 color: Workbench.Hint }
-    text background (876, 571) "01  画布背景" { size: 12 color: Workbench.Hint align: end }
+    path rear "M291 361 L718 312 L834 493 L305 570 Z" { fill: #2a2038 stroke: Workbench.Line }
+    path @"guides" "M269 322 L305 570 M737 107 L718 312" { fill: "none" stroke: Workbench.Line }
+    path front "M263 147 L737 107 L874 256 L269 322 Z" { fill: "none" stroke: Workbench.Line }
+    path dashboard "M272 151 L731 112 L855 251 L281 311 Z" { fill: #21182d stroke: #4e3d61 }
+    svg contents """<g transform="matrix(0.72 -0.064 0.13 0.34 277 153)">
+      <text x="16" y="38" fill="#f7f0ff" font-size="32" font-weight="700">Release dashboard</text>
+      <path d="M16 84H200V180H16Z M224 84H408V180H224Z M432 84H616V180H432Z M16 200H616V328H16Z" fill="#2c2239"/>
+      <path d="M32 300L128 274L224 281L320 251L416 263L512 234L600 223" fill="none" stroke="#d7f59d" stroke-width="4"/>
+      <rect x="518" y="347" width="98" height="45" rx="12" fill="#d7f59d"/>
+    </g>"""
+    text foreground (271, 140) "02  发布面板" { size: 12 color: Workbench.Hint }
+    text background (835, 510) "01  画布背景" { size: 12 color: Workbench.Hint align: end }
   }
 
   /// 在宿主文本编辑器中定位到状态声明，无状态时定位到 Region。

@@ -321,9 +321,6 @@ function renderStack(stack, name) {
   const scene = element("div", "stack-scene");
   scene.style.setProperty("--stack-width", `${stack.width}px`);
   scene.style.setProperty("--stack-ratio", stack.width / stack.height);
-  const guides = svgElement("svg", { class: "stack-guides", viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
-  guides.append(svgElement("path", { d: "M84 -18l32 36 M-16 82l32 36", "vector-effect": "non-scaling-stroke" }));
-  scene.append(guides);
   for (const [index, layer] of stack.layers.toReversed().entries()) {
     const plane = element("div", "stack-plane");
     plane.style.setProperty("--stack-offset", index / (stack.layers.length - 1) - 0.5);
@@ -334,7 +331,7 @@ function renderStack(stack, name) {
   }
   stage.append(scene);
   content.append(stage);
-  stageView = mountOrbit(stage, { active: () => true });
+  stageView = mountOrbit(stage, { active: () => true, initial: { tilt: 58, rotation: -12 } });
   stage.addEventListener("keydown", event => stageView.handleKey(event));
 }
 

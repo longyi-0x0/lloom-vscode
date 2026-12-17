@@ -385,6 +385,7 @@ button {
   block-size: 100%;
   min-block-size: 0;
   container-type: size;
+  perspective: 1200px;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -393,29 +394,35 @@ button {
 .stack-stage.is-orbiting { cursor: grabbing; }
 
 .stack-scene {
+  --stack-spread: min(48cqh, 50cqw, 360px);
   position: relative;
   inline-size: min(var(--stack-width), 73cqw, calc(62cqh * var(--stack-ratio)));
   aspect-ratio: var(--stack-ratio);
-  transform: perspective(1200px) rotateX(var(--lloom-orbit-tilt)) rotateZ(var(--lloom-orbit-rotation));
+  transform: rotateX(var(--lloom-orbit-tilt)) rotateZ(var(--lloom-orbit-rotation));
+  transform-style: preserve-3d;
   pointer-events: none;
 }
 
-.stack-guides, .stack-plane {
+.stack-plane {
   position: absolute;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
+  outline: 1px solid var(--vscode-tree-indentGuidesStroke, var(--preview-border));
+  transform: translateZ(calc(var(--stack-spread) * var(--stack-offset)));
 }
 
-.stack-guides {
-  overflow: visible;
-  fill: none;
-  stroke: var(--vscode-tree-indentGuidesStroke, var(--preview-border));
+.stack-scene::before, .stack-scene::after {
+  content: "";
+  position: absolute;
+  inline-size: var(--stack-spread);
+  border-block-start: 1px solid var(--vscode-tree-indentGuidesStroke, var(--preview-border));
+  transform-origin: left center;
+  transform: translateZ(calc(var(--stack-spread) / -2)) rotateY(-90deg);
 }
 
-.stack-plane {
-  transform: translate(calc(-32% * var(--stack-offset)), calc(-36% * var(--stack-offset)));
-}
+.stack-scene::before { top: 0; left: 100%; }
+.stack-scene::after { top: 100%; left: 0; }
 
 .stack-plane > img { display: block; inline-size: 100%; block-size: 100%; }
 
