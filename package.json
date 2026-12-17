@@ -37,8 +37,8 @@
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
-    "@lonyi/lloom-core": "0.3.1",
-    "@lonyi/lloom-ui": "0.1.2",
+    "@lonyi/lloom-core": "0.4.0",
+    "@lonyi/lloom-ui": "0.2.0",
     "esbuild": "0.25.12"
   },
   "files": [

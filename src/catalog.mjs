@@ -1,5 +1,5 @@
 import { readDocuments, readSourceRegions } from "@lonyi/lloom-core";
-import { renderComponentPreview } from "@lonyi/lloom-ui";
+import { renderComponentPreview } from "@lonyi/lloom-ui/preview";
 
 const lineAt = (source, offset) => source.slice(0, offset).split("\n").length;
 
@@ -53,7 +53,7 @@ export function buildCatalog(path, source, options) {
       id: region.id,
       name: region.name ?? region.id,
       path,
-      group: group?.split("/").map(segment => segment.trim()).filter(Boolean) ?? [],
+      group: typeof group === "string" ? group.split("/").map(segment => segment.trim()).filter(Boolean) : [],
       description: region.description,
       width: document?.width,
       height: document?.height,

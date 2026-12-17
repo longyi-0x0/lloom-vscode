@@ -1,4 +1,5 @@
-import { createSvgImage, mountOrbit } from "@lonyi/lloom-ui";
+import { mountOrbit } from "@lonyi/lloom-ui/orbit";
+import { createSvgImage } from "@lonyi/lloom-ui/stage";
 import "./webview.css";
 
 const vscode = acquireVsCodeApi();
