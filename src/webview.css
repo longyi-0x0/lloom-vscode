@@ -87,7 +87,11 @@ button {
 .breadcrumb-back:hover { color: var(--vscode-textLink-activeForeground); }
 .subtitle { margin-inline-start: 12px; }
 
-.filter, .toolbar-actions { margin-inline-start: auto; }
+.toolbar > .grid-zoom, .toolbar-actions { margin-inline-start: auto; }
+
+.grid-zoom { display: flex; flex: none; gap: 2px; }
+.grid-zoom .tool { min-inline-size: 24px; font-size: 16px; }
+.grid-zoom .tool:disabled { opacity: .45; cursor: default; }
 
 .toolbar-actions {
   display: flex;
@@ -147,6 +151,12 @@ button {
 
 .filter input::placeholder { color: var(--vscode-input-placeholderForeground, var(--hint)); }
 
+.gallery-body {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
 .content {
   flex: 1;
   min-block-size: 0;
@@ -179,7 +189,10 @@ button {
   row-gap: 20px;
 }
 
-.overview-grid { --tile-width: 196px; }
+.overview-grid {
+  --tile-zoom: var(--overview-zoom, 1);
+  --tile-width: calc(196px * var(--tile-zoom));
+}
 
 .tile, .comparison-card {
   display: grid;
@@ -200,13 +213,13 @@ button {
 }
 
 .thumbnail {
-  block-size: 102px;
+  block-size: calc(102px * var(--tile-zoom));
   gap: 10px;
   margin-block-end: 4px;
   padding: 4px 10px;
 }
 
-.thumbnail img, .comparison-preview img, .canvas > img {
+.thumbnail img, .comparison-preview img, .canvas > img, .state-thumbnail-image img {
   display: block;
   inline-size: auto;
   block-size: auto;
@@ -217,6 +230,7 @@ button {
 }
 
 .thumbnail:has(img + img) img { max-inline-size: calc(50% - 5px); }
+.thumbnail img, .comparison-preview img { inline-size: calc(var(--image-width) * var(--tile-zoom)); }
 .tile-name { font-weight: 600; }
 .tile-name, .tile-detail { padding-inline: 1px; line-height: 16px; }
 
@@ -227,12 +241,13 @@ button {
 .comparison { padding: 16px 12px 14px 14px; }
 
 .comparison-grid {
-  --tile-width: 270px;
+  --tile-zoom: var(--comparison-zoom, 1);
+  --tile-width: calc(270px * var(--tile-zoom));
   gap: 12px 14px;
 }
 
 .comparison-preview {
-  block-size: 236px;
+  block-size: calc(236px * var(--tile-zoom));
   padding: 15px;
 }
 
@@ -240,6 +255,39 @@ button {
   margin-block-start: 3px;
   line-height: 20px;
 }
+
+.state-rail {
+  flex: 0 0 clamp(90px, 19vw, 168px);
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 8px;
+  overflow: auto;
+  border-inline-start: 1px solid var(--preview-border);
+  overscroll-behavior: contain;
+}
+
+.state-thumbnail {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.state-thumbnail:hover { background: var(--vscode-toolbar-hoverBackground); }
+.state-thumbnail[aria-current] { border-color: var(--focus); background: var(--preview-surface); }
+
+.state-thumbnail-image {
+  display: grid;
+  place-items: center;
+  block-size: clamp(52px, 10vw, 86px);
+  background: var(--preview-surface);
+}
+
+.state-thumbnail .comparison-name { margin: 0; font-size: 12px; }
 
 .canvas {
   display: grid;
@@ -346,5 +394,5 @@ button {
 @media (max-width: 560px) {
   .toolbar, .detail-bar, .toolbar-actions { gap: 3px; }
   .detail-bar .tool-label, .detail-bar .dimensions, .subtitle { display: none; }
-  .comparison-preview { block-size: clamp(146px, 48vw, 236px); }
+  .comparison-preview { block-size: calc(clamp(146px, 48vw, 236px) * var(--tile-zoom)); }
 }

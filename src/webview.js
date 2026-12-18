@@ -48,6 +48,11 @@ function iconButton(name, label, action, showLabel = false) {
 }
 
 const restored = vscode.getState() ?? {};
+const gridScales = [0.75, 1, 1.5, 2, 3, 4];
+const gridZoom = {
+  overview: gridScales.includes(restored.gridZoom?.overview) ? restored.gridZoom.overview : 1,
+  comparison: gridScales.includes(restored.gridZoom?.comparison) ? restored.gridZoom.comparison : 1,
+};
 let selection = restored.selection ?? null;
 let layered = Boolean(restored.layered);
 let catalog = { components: [], diagnostics: [] };
@@ -58,18 +63,18 @@ const tiles = new Map();
 const stateCards = new Map();
 
 function save() {
-  vscode.setState({ selection, layered, query: search.value });
+  vscode.setState({ selection, layered, query: search.value, gridZoom });
   vscode.postMessage({ type: "navigation", canGoBack: Boolean(selection) });
 }
 
 const toolbar = element("header", "toolbar");
-const overviewHeading = element("h1", "overview-heading", "全部组件");
+const overviewHeading = element("h1", "overview-heading", "全部 Region");
 overviewHeading.tabIndex = -1;
 const overviewCount = element("span", "muted subtitle");
 const detailBar = element("header", "detail-bar");
 const breadcrumbs = element("nav", "breadcrumbs");
 breadcrumbs.setAttribute("aria-label", "面包屑");
-const overviewLink = button("breadcrumb-back", () => select(null), "全部组件");
+const overviewLink = button("breadcrumb-back", () => select(null), "全部 Region");
 const heading = element("h1", "view-heading");
 heading.tabIndex = -1;
 const subtitle = element("span", "muted subtitle");
@@ -77,7 +82,7 @@ const dimensions = element("span", "muted dimensions");
 const filter = element("label", "filter");
 const search = element("input");
 search.type = "search";
-search.placeholder = "筛选组件或状态";
+search.placeholder = "筛选 Region 或状态";
 search.setAttribute("aria-label", search.placeholder);
 search.value = restored.query ?? "";
 search.addEventListener("input", () => {
@@ -93,18 +98,52 @@ const view = iconButton("layers", "分层", () => {
   save();
 }, true);
 const actions = element("div", "toolbar-actions");
-actions.append(dimensions, reset, view);
-toolbar.append(overviewHeading, overviewCount, filter);
+const overviewZoom = zoomControls("overview");
+const comparisonZoom = zoomControls("comparison");
+actions.append(comparisonZoom, dimensions, reset, view);
+toolbar.append(overviewHeading, overviewCount, overviewZoom, filter);
 detailBar.append(breadcrumbs, subtitle, actions);
 
 const content = element("div", "content");
+const stateRail = element("nav", "state-rail");
+stateRail.setAttribute("aria-label", "切换状态");
+stateRail.hidden = true;
+const body = element("div", "gallery-body");
+body.append(content, stateRail);
 const diagnostics = element("details", "diagnostics");
 const summary = element("summary");
 const issueCount = element("span");
 summary.append(icon("chevron"), issueCount);
 const issues = element("ul");
 diagnostics.append(summary, issues);
-root.append(toolbar, detailBar, content, diagnostics);
+root.append(toolbar, detailBar, body, diagnostics);
+
+function zoomControls(mode) {
+  const group = element("div", "grid-zoom");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "网格缩放");
+  const smaller = button("tool", () => change(-1), "−");
+  const larger = button("tool", () => change(1), "+");
+  smaller.title = "缩小格子";
+  larger.title = "放大格子";
+  smaller.setAttribute("aria-label", smaller.title);
+  larger.setAttribute("aria-label", larger.title);
+  group.append(smaller, larger);
+
+  function update() {
+    const index = gridScales.indexOf(gridZoom[mode]);
+    smaller.disabled = index === 0;
+    larger.disabled = index === gridScales.length - 1;
+    root.style.setProperty(`--${mode}-zoom`, gridZoom[mode]);
+  }
+  function change(step) {
+    gridZoom[mode] = gridScales[gridScales.indexOf(gridZoom[mode]) + step];
+    update();
+    save();
+  }
+  update();
+  return group;
+}
 
 function hasPreviews() {
   return catalog.components.some(component => component.preview || component.states.some(state => state.preview));
@@ -116,15 +155,15 @@ function current() {
   return { component, state };
 }
 
-function select(component, state) {
+function select(component, state, fromThumbnail = false) {
   const previous = current();
   if (!previous.state) browsePositions.set(previous.component?.id, content.scrollTop);
   selection = component ? { componentId: component.id, stateId: state?.id ?? null } : null;
-  layered = false;
+  if (!fromThumbnail) layered = false;
   renderView();
   if (!state) content.scrollTop = browsePositions.get(component?.id) ?? 0;
   const trigger = !component ? tiles.get(previous.component?.id) : !state && stateCards.get(previous.state?.id);
-  (trigger || (component ? heading : overviewHeading)).focus({ preventScroll: true });
+  if (!fromThumbnail) (trigger || (component ? heading : overviewHeading)).focus({ preventScroll: true });
   save();
 }
 
@@ -160,6 +199,7 @@ function previewImage(preview, label = "") {
   const img = createSvgImage(document, preview.markup, label);
   img.width = preview.width;
   img.height = preview.height;
+  img.style.setProperty("--image-width", `${preview.width}px`);
   img.draggable = false;
   return img;
 }
@@ -171,7 +211,7 @@ function status(message) {
 }
 
 const formatSize = (width, height) => `${width} × ${height}`;
-const componentCount = count => `${count} 个组件`;
+const componentCount = count => `${count} 个 Region`;
 const stateCount = count => `${count} 个状态`;
 const normalize = value => value.toLowerCase().trim();
 
@@ -220,7 +260,7 @@ function renderOverview() {
     }
   }
   overviewCount.textContent = `${componentCount(componentsShown)} · ${stateCount(statesShown)}`;
-  if (!componentsShown) content.append(status("没有匹配的组件或状态"));
+  if (!componentsShown) content.append(status("没有匹配的 Region 或状态"));
 }
 
 function renderComparison(component) {
@@ -235,6 +275,45 @@ function renderComparison(component) {
     grid.append(card);
   }
   content.append(grid);
+}
+
+let railComponent;
+const stateThumbnails = new Map();
+function renderStateRail(component, currentState) {
+  stateRail.hidden = !currentState || component.states.length < 2;
+  if (stateRail.hidden) {
+    railComponent = undefined;
+    stateThumbnails.clear();
+    stateRail.replaceChildren();
+    return;
+  }
+  if (railComponent !== component) {
+    railComponent = component;
+    stateThumbnails.clear();
+    stateRail.replaceChildren();
+    stateRail.scrollTop = 0;
+    for (const state of component.states) {
+      const surface = element("span", "state-thumbnail-image");
+      if (state.preview) {
+        const image = previewImage(state.preview);
+        image.loading = "lazy";
+        surface.append(image);
+      } else {
+        surface.append(element("span", "muted", "无法预览"));
+      }
+      const thumbnail = button("state-thumbnail", () => {
+        if (current().state !== state) select(component, state, true);
+      }, surface, element("span", "comparison-name", state.name));
+      thumbnail.title = state.name;
+      stateThumbnails.set(state.id, thumbnail);
+      stateRail.append(thumbnail);
+    }
+  }
+  for (const [id, thumbnail] of stateThumbnails) {
+    if (id === currentState.id) thumbnail.setAttribute("aria-current", "true");
+    else thumbnail.removeAttribute("aria-current");
+  }
+  stateThumbnails.get(currentState.id)?.scrollIntoView({ block: "nearest" });
 }
 
 function renderStack(stack, name) {
@@ -278,6 +357,7 @@ function renderView() {
   detailBar.hidden = !component;
   renderBreadcrumbs(component, state);
   subtitle.hidden = !compare;
+  comparisonZoom.hidden = !compare;
   dimensions.hidden = !preview;
   dimensions.textContent = preview ? formatSize(preview.width, preview.height) : "";
   view.hidden = !preview?.stack;
@@ -298,6 +378,7 @@ function renderView() {
     const message = available && item ? item.problem : undefined;
     content.append(status(message ?? (catalog.diagnostics.length ? "无法预览当前文件" : "当前文件没有声明 Region")));
   }
+  renderStateRail(component, state);
 }
 
 function renderDiagnostics() {
