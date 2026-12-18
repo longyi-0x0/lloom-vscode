@@ -2,7 +2,7 @@
   "name": "lloom-vscode",
   "displayName": "lloom",
   "description": "Browse lloom design projects and preview individual .lloom files.",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "publisher": "longyi",
   "license": "MIT",
   "repository": "https://github.com/longyi-0x0/lloom-vscode.git",
@@ -54,6 +54,16 @@
         "selector": [
           {
             "filenamePattern": "*.lloom"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "lloom.design",
+        "displayName": "lloom Design",
+        "selector": [
+          {
+            "filenamePattern": "lloom.design.json"
           }
         ],
         "priority": "default"

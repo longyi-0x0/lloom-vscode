@@ -1,6 +1,7 @@
 const vscode = require("vscode");
 
 const configName = "lloom.design.json";
+const designView = "lloom.design";
 const configGlob = "**/" + configName;
 const sourceGlob = "**/*.{lloom,svg}";
 const excluded = "**/{.git,node_modules}/**";
@@ -12,25 +13,20 @@ const contains = (root, uri) => root.scheme === uri.scheme && root.authority ===
   && (uriPath(uri) === uriPath(root) || uriPath(uri).startsWith(uriPath(root).replace(/\/$/, "") + "/"));
 
 function registerDesignProject(assets) {
-  const panels = new Map();
-  return vscode.commands.registerCommand("lloom.openDesignProject", async uri => {
+  const editor = vscode.window.registerCustomEditorProvider(designView, {
+    resolveCustomTextEditor(document, panel) {
+      bindProject(panel, assets, document);
+    },
+  }, { webviewOptions: { retainContextWhenHidden: true } });
+  const command = vscode.commands.registerCommand("lloom.openDesignProject", async uri => {
     try {
       const config = await pickProject(uri);
-      if (!config) return;
-      const existing = panels.get(uriKey(config));
-      if (existing) {
-        existing.reveal();
-        return;
-      }
-      const panel = vscode.window.createWebviewPanel("lloom.design", "lloom Design", vscode.ViewColumn.Active, {
-        enableScripts: true, localResourceRoots: [assets], retainContextWhenHidden: true,
-      });
-      panels.set(uriKey(config), panel);
-      bindProject(panel, assets, config, () => panels.delete(uriKey(config)));
+      if (config) await vscode.commands.executeCommand("vscode.openWith", config, designView);
     } catch (error) {
       void vscode.window.showErrorMessage("lloom Design: " + error.message);
     }
   });
+  return vscode.Disposable.from(editor, command);
 }
 
 async function pickProject(uri) {
@@ -56,8 +52,10 @@ async function pickProject(uri) {
   return config;
 }
 
-function bindProject(panel, assets, config, onDispose) {
+function bindProject(panel, assets, configDocument) {
   const { webview } = panel;
+  webview.options = { enableScripts: true, localResourceRoots: [assets] };
+  const config = configDocument.uri;
   const root = parentOf(config);
   let sources = new Map();
   let timer;
@@ -69,8 +67,7 @@ function bindProject(panel, assets, config, onDispose) {
   const scan = async () => {
     const request = ++revision;
     try {
-      const [draft, files, configs] = await Promise.all([
-        read(config),
+      const [files, configs] = await Promise.all([
         vscode.workspace.findFiles(new vscode.RelativePattern(root, sourceGlob), excluded),
         vscode.workspace.findFiles(new vscode.RelativePattern(root, configGlob), excluded),
       ]);
@@ -83,7 +80,7 @@ function bindProject(panel, assets, config, onDispose) {
       sources = new Map(designs.map(([path, uri]) => [path, uri]));
       const content = entries => entries.map(([path, , source]) => [path, source]);
       void webview.postMessage({
-        type: "project", config: draft, sources: content(designs),
+        type: "project", config: configDocument.getText(), sources: content(designs),
         overlays: content(entries.filter(([path]) => /\.svg$/i.test(path))),
       });
     } catch (error) {
@@ -102,7 +99,18 @@ function bindProject(panel, assets, config, onDispose) {
       schedule();
       return;
     }
-    const target = message.type === "openConfig" ? config : message.type === "openSource" && sources.get(message.path);
+    if (message.type === "saveConfig") {
+      let error;
+      try {
+        await saveConfig(configDocument, message.original, message.draft);
+        schedule();
+      } catch (failure) {
+        error = failure.message;
+      }
+      void webview.postMessage({ type: "configSaved", error });
+      return;
+    }
+    const target = message.type === "openSource" && sources.get(message.path);
     if (!target) return;
     try {
       const document = await vscode.workspace.openTextDocument(target);
@@ -136,7 +144,6 @@ function bindProject(panel, assets, config, onDispose) {
     changes.dispose();
     closes.dispose();
     messages.dispose();
-    onDispose();
   });
 
   const script = webview.asWebviewUri(vscode.Uri.joinPath(assets, "project-vscode.js"));
@@ -154,11 +161,25 @@ function bindProject(panel, assets, config, onDispose) {
   <main></main>
   <section class="project-message">
     <p id="project-status" role="status">正在读取设计工程…</p>
-    <button id="open-config" type="button">打开工程配置</button>
+    <button id="open-config" type="button" hidden>编辑工程配置</button>
   </section>
+  <div class="design-project project-config-host"></div>
   <script src="${script}"></script>
 </body>
 </html>`;
+}
+
+async function saveConfig(document, original, draft) {
+  if (typeof original !== "string" || typeof draft !== "string") throw new Error("工程配置无效。");
+  const text = draft.replace(/\r?\n/g, document.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n");
+  const current = document.getText();
+  if (current !== text) {
+    if (current !== original) throw new Error("工程配置已在其他编辑器中修改。请重新打开配置面板后再保存。");
+    const edit = new vscode.WorkspaceEdit();
+    edit.replace(document.uri, new vscode.Range(document.positionAt(0), document.positionAt(current.length)), text);
+    if (!await vscode.workspace.applyEdit(edit)) throw new Error("无法应用工程配置。");
+  }
+  if (!await document.save()) throw new Error("无法保存工程配置。");
 }
 
 module.exports = { registerDesignProject };

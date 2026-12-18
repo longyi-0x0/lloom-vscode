@@ -1,6 +1,6 @@
 # lloom for VS Code
 
-Run **lloom: Open Design Project** from the Command Palette, or right-click `lloom.design.json` in Explorer. lloom Design groups artboards across the project by page and device. Filter the canvas, compare states, and preview device chrome and safe areas. Changes to project files refresh the canvas, including unsaved edits in VS Code. **打开工程配置** opens the project JSON, and **图层 → 打开源码** opens the active artboard declaration beside the canvas.
+Open `lloom.design.json` in Explorer or run **lloom: Open Design Project** from the Command Palette. lloom Design groups artboards across the project by page and device. Filter the canvas, compare states, and preview device chrome and safe areas. Changes to project files refresh the canvas, including unsaved edits in VS Code. Use **编辑工程配置** to edit and validate the project JSON in the canvas, then **保存并应用** to save the file. Use **Reopen Editor With… → Text Editor** to edit the JSON directly, or **图层 → 打开源码** to open an artboard declaration beside the canvas.
 
 Each project collects its own `.lloom` files and resolves relative imports within that project. A nested folder with its own `lloom.design.json` opens as a separate project.
 
