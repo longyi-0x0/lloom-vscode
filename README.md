@@ -6,7 +6,7 @@ Each project collects its own `.lloom` files and resolves relative imports withi
 
 ## Gallery
 
-Open a `.lloom` file in VS Code to browse its regions in grouped thumbnail grids. Filter by region or state. Open a region with multiple states to compare them, then select a state for a larger preview. Use the back arrow in the editor title or press Escape to go back one level. The bottom bar shows the current selection and offers interactive layer controls when available. To edit the file, use VS Code's **Reopen Editor With… → Text Editor**. The preview follows your VS Code theme.
+Open a `.lloom` file in VS Code to browse its regions in grouped thumbnail grids. Filter by region or state. Open a region with multiple states to compare them, then select a state for a larger preview. The top bar shows breadcrumbs from **全部组件** to the current selection and offers layer controls when available. Use the breadcrumbs to jump to the overview or a component's state comparison. The back arrow in the editor title and Escape go back one level. To edit the file, use VS Code's **Reopen Editor With… → Text Editor**. The preview follows your VS Code theme.
 
 The gallery lists regions declared in the open file. Relative imports from local `.lloom` files are resolved from the file that declares each import. The preview also resolves npm package subpaths for installed packages that export `.lloom` files. Resolution starts from the importing file, so a project can use its own dependency versions.
 

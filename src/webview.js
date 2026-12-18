@@ -66,7 +66,10 @@ const toolbar = element("header", "toolbar");
 const overviewHeading = element("h1", "overview-heading", "全部组件");
 overviewHeading.tabIndex = -1;
 const overviewCount = element("span", "muted subtitle");
-const detailBar = element("footer", "detail-bar");
+const detailBar = element("header", "detail-bar");
+const breadcrumbs = element("nav", "breadcrumbs");
+breadcrumbs.setAttribute("aria-label", "面包屑");
+const overviewLink = button("breadcrumb-back", () => select(null), "全部组件");
 const heading = element("h1", "view-heading");
 heading.tabIndex = -1;
 const subtitle = element("span", "muted subtitle");
@@ -92,7 +95,7 @@ const view = iconButton("layers", "分层", () => {
 const actions = element("div", "toolbar-actions");
 actions.append(dimensions, reset, view);
 toolbar.append(overviewHeading, overviewCount, filter);
-detailBar.append(heading, subtitle, actions);
+detailBar.append(breadcrumbs, subtitle, actions);
 
 const content = element("div", "content");
 const diagnostics = element("details", "diagnostics");
@@ -101,7 +104,7 @@ const issueCount = element("span");
 summary.append(icon("chevron"), issueCount);
 const issues = element("ul");
 diagnostics.append(summary, issues);
-root.append(toolbar, content, detailBar, diagnostics);
+root.append(toolbar, detailBar, content, diagnostics);
 
 function hasPreviews() {
   return catalog.components.some(component => component.preview || component.states.some(state => state.preview));
@@ -130,6 +133,27 @@ function goBack() {
   if (!component) return;
   if (state && component.states.length > 1) select(component);
   else select(null);
+}
+
+function breadcrumbSeparator() {
+  const separator = element("span", "muted", "›");
+  separator.setAttribute("aria-hidden", "true");
+  return separator;
+}
+
+function renderBreadcrumbs(component, state) {
+  if (!component) return;
+  heading.textContent = state?.name ?? component.name;
+  heading.setAttribute("aria-current", "page");
+  breadcrumbs.replaceChildren(overviewLink, breadcrumbSeparator());
+  if (state) {
+    const parent = component.states.length > 1
+      ? button("breadcrumb-back", goBack, component.name)
+      : element("span", undefined, component.name);
+    if (parent instanceof HTMLButtonElement) parent.title = "返回状态对照";
+    breadcrumbs.append(parent, breadcrumbSeparator());
+  }
+  breadcrumbs.append(heading);
 }
 
 function previewImage(preview, label = "") {
@@ -252,17 +276,7 @@ function renderView() {
 
   toolbar.hidden = !overview;
   detailBar.hidden = !component;
-  if (state && component.states.length > 1) {
-    const parent = button("breadcrumb-back", goBack, component.name);
-    parent.title = "返回状态对照";
-    const separator = element("span", undefined, " › ");
-    separator.setAttribute("aria-hidden", "true");
-    const active = element("span", undefined, state.name);
-    active.setAttribute("aria-current", "page");
-    heading.replaceChildren(parent, separator, active);
-  } else {
-    heading.textContent = state ? `${component.name}  ›  ${state.name}` : component?.name ?? "";
-  }
+  renderBreadcrumbs(component, state);
   subtitle.hidden = !compare;
   dimensions.hidden = !preview;
   dimensions.textContent = preview ? formatSize(preview.width, preview.height) : "";

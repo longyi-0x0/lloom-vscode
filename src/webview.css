@@ -79,11 +79,12 @@ button {
   font-weight: 400;
 }
 
-.toolbar:has(.filter:not([hidden])) .view-heading { font-weight: 600; }
 .overview-heading { font-weight: 600; }
+.breadcrumbs { display: flex; align-items: center; gap: 6px; min-inline-size: 0; }
+.breadcrumbs > :first-child { flex: none; }
+.breadcrumbs > :is(button, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .breadcrumb-back { color: var(--vscode-textLink-foreground); text-decoration: underline; }
 .breadcrumb-back:hover { color: var(--vscode-textLink-activeForeground); }
-.detail-bar { border-block-start: 1px solid var(--border); border-block-end: 0; }
 .subtitle { margin-inline-start: 12px; }
 
 .filter, .toolbar-actions { margin-inline-start: auto; }
@@ -344,6 +345,6 @@ button {
 
 @media (max-width: 560px) {
   .toolbar, .detail-bar, .toolbar-actions { gap: 3px; }
-  .detail-bar .tool-label, .detail-bar .dimensions, .toolbar .subtitle { display: none; }
+  .detail-bar .tool-label, .detail-bar .dimensions, .subtitle { display: none; }
   .comparison-preview { block-size: clamp(146px, 48vw, 236px); }
 }

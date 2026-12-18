@@ -2,7 +2,7 @@ import { Panel, Header, Footer, BuildTrend, Metric, Badge, Signal, Button } from
 
 /// Dark Modern 示例。上方是 VS Code 编辑器标题区，预览时提供返回按钮。
 /// 返回时从多状态预览回到状态对照，再回到分组网格。无状态或单状态组件直接回到网格。
-/// 多状态预览可点击底栏面包屑中的组件名，返回该组件的状态对照。
+/// 顶栏面包屑中的「全部组件」直接返回网格。多状态预览可点击组件名返回状态对照。
 token Workbench = {
   Editor: #1f1f1f
   Bar: #181818
@@ -29,8 +29,11 @@ region GalleryPreview "组件画廊" (900, 600) {
   }
 
   layer Detail {
-    rect bar (0, 566, 900, 34) { fill: Workbench.Bar }
-    rect border (0, 566, 900, 1) { fill: Workbench.Border }
+    rect bar (0, 30, 900, 34) { fill: Workbench.Bar }
+    rect border (0, 63, 900, 1) { fill: Workbench.Border }
+    text all (14, 52) "全部组件" { size: 13 color: #4daafc }
+    path allUnderline "M14 54 H66" { stroke: #4daafc }
+    text separator (72, 52) "›" { size: 12 color: Workbench.Hint }
   }
 
   layer Gallery {
@@ -67,57 +70,57 @@ region GalleryPreview "组件画廊" (900, 600) {
 
   /// 多状态组件按声明顺序排列。点状态缩略图放大查看。
   layer Compare {
-    text name (14, 588) "发布面板" { size: 13 color: Workbench.Text }
-    text count (84, 588) "3 个状态" { size: 12 color: Workbench.Hint }
-    rect first (14, 50, 282, 236) { fill: #252526 stroke: #363636 radius: 3 }
-    rect second (310, 50, 282, 236) { fill: #252526 stroke: #363636 radius: 3 }
-    rect third (606, 50, 282, 236) { fill: #252526 stroke: #363636 radius: 3 }
-    scale Panel full (29, 83.5, 252, 169) { state: "Full" }
-    scale Panel dashboard (325, 83.5, 252, 169) { state: "DashboardOnly" }
-    scale Panel background (621, 83.5, 252, 169) { state: "BackgroundOnly" }
-    text fullLabel (14, 306) "完整画面" { size: 13 color: Workbench.Text }
-    text dashboardLabel (310, 306) "仅发布面板" { size: 13 color: Workbench.Text }
-    text backgroundLabel (606, 306) "仅背景" { size: 13 color: Workbench.Text }
+    text name (84, 52) "发布面板" { size: 13 color: Workbench.Text }
+    text count (148, 52) "3 个状态" { size: 12 color: Workbench.Hint }
+    rect first (14, 80, 282, 236) { fill: #252526 stroke: #363636 radius: 3 }
+    rect second (310, 80, 282, 236) { fill: #252526 stroke: #363636 radius: 3 }
+    rect third (606, 80, 282, 236) { fill: #252526 stroke: #363636 radius: 3 }
+    scale Panel full (29, 113.5, 252, 169) { state: "Full" }
+    scale Panel dashboard (325, 113.5, 252, 169) { state: "DashboardOnly" }
+    scale Panel background (621, 113.5, 252, 169) { state: "BackgroundOnly" }
+    text fullLabel (14, 336) "完整画面" { size: 13 color: Workbench.Text }
+    text dashboardLabel (310, 336) "仅发布面板" { size: 13 color: Workbench.Text }
+    text backgroundLabel (606, 336) "仅背景" { size: 13 color: Workbench.Text }
   }
 
   layer PanelSelection {
-    text component (14, 588) "发布面板" { size: 13 color: #4daafc }
-    path underline "M14 590 H66" { stroke: #4daafc }
-    text current (70, 588) "›  完整画面" { size: 13 color: Workbench.Text }
+    text component (84, 52) "发布面板" { size: 13 color: #4daafc }
+    path underline "M84 54 H136" { stroke: #4daafc }
+    text current (142, 52) "›  完整画面" { size: 13 color: Workbench.Text }
   }
 
   layer Single {
-    text component (14, 588) "发布面板" { size: 13 color: #4daafc }
-    path underline "M14 590 H66" { stroke: #4daafc }
-    text current (70, 588) "›  仅发布面板" { size: 13 color: Workbench.Text }
-    text size (888, 587) "680 × 456" { size: 12 align: end color: Workbench.Hint }
-    Panel panel (110, 70, 680, 456) { state: "DashboardOnly" }
+    text component (84, 52) "发布面板" { size: 13 color: #4daafc }
+    path underline "M84 54 H136" { stroke: #4daafc }
+    text current (142, 52) "›  仅发布面板" { size: 13 color: Workbench.Text }
+    text size (888, 51) "680 × 456" { size: 12 align: end color: Workbench.Hint }
+    Panel panel (110, 104, 680, 456) { state: "DashboardOnly" }
   }
 
   layer PanelSize {
-    text size (814, 587) "680 × 456" { size: 12 align: end color: Workbench.Hint }
+    text size (814, 51) "680 × 456" { size: 12 align: end color: Workbench.Hint }
   }
 
   layer LayerToggle {
-    path @"stack" "M839 576 L847 580 L839 584 L831 580 Z M831 583 L839 587 L847 583 M831 586 L839 590 L847 586" { fill: "none" stroke: Workbench.Text strokeWidth: 1.2 }
-    text layers (853, 587) "分层" { size: 12 color: Workbench.Text }
+    path @"stack" "M839 40 L847 44 L839 48 L831 44 Z M831 47 L839 51 L847 47 M831 50 L839 54 L847 50" { fill: "none" stroke: Workbench.Text strokeWidth: 1.2 }
+    text layers (853, 51) "分层" { size: 12 color: Workbench.Text }
   }
 
   layer Composite {
-    Panel panel (110, 70, 680, 456) { state: "Full" }
+    Panel panel (110, 104, 680, 456) { state: "Full" }
   }
 
   layer StatelessArtwork {
-    text name (14, 588) "面板标题" { size: 13 color: Workbench.Text }
-    text size (888, 587) "632 × 56" { size: 12 align: end color: Workbench.Hint }
-    Header header (134, 270, 632, 56)
+    text name (84, 52) "面板标题" { size: 13 color: Workbench.Text }
+    text size (888, 51) "632 × 56" { size: 12 align: end color: Workbench.Hint }
+    Header header (134, 304, 632, 56)
   }
 
   /// 默认倾斜视角沿画板法线展开各层，导线连接前后层的对应角。拖动或按方向键旋转，复位回到默认视角。
   layer Layers {
-    rect pressed (826.5, 571.5, 61, 23) { fill: #243b50 stroke: Workbench.Focus radius: 3 }
-    text size (784, 587) "680 × 456" { size: 12 align: end color: Workbench.Hint }
-    path @"resetView" "M802 583 A6 6 0 1 0 804 578 L801 581 M801 576 V581 H806" { fill: "none" stroke: Workbench.Text strokeWidth: 1.3 }
+    rect pressed (826.5, 35.5, 61, 23) { fill: #243b50 stroke: Workbench.Focus radius: 3 }
+    text size (784, 51) "680 × 456" { size: 12 align: end color: Workbench.Hint }
+    path @"resetView" "M802 47 A6 6 0 1 0 804 42 L801 45 M801 40 V45 H806" { fill: "none" stroke: Workbench.Text strokeWidth: 1.3 }
     path rear "M291 361 L718 312 L834 493 L305 570 Z" { fill: #2a2038 stroke: Workbench.Line }
     path @"guides" "M269 322 L305 570 M737 107 L718 312" { fill: "none" stroke: Workbench.Line }
     path front "M263 147 L737 107 L874 256 L269 322 Z" { fill: "none" stroke: Workbench.Line }
@@ -165,13 +168,16 @@ region SplitPreview "窄屏预览" (400, 600) {
     text file (14, 13) "panel.lloom" { size: 13 color: Workbench.Text }
     path arrow "M338 9 H325 M331 3 L325 9 L331 15" { fill: none stroke: Workbench.Text strokeWidth: 1.4 }
     text editorName (384, 26) "lloom Gallery ⌄" { size: 12 align: end color: Workbench.Hint }
-    rect bar (0, 566, 400, 34) { fill: Workbench.Bar }
-    rect border (0, 566, 400, 1) { fill: Workbench.Border }
-    text component (14, 588) "发布面板" { size: 13 color: #4daafc }
-    path underline "M14 590 H66" { stroke: #4daafc }
-    text current (70, 588) "›  完整画面" { size: 13 color: Workbench.Text }
-    path stack "M375 576 L383 580 L375 584 L367 580 Z M367 583 L375 587 L383 583 M367 586 L375 590 L383 586" { fill: none stroke: Workbench.Text strokeWidth: 1.2 }
-    scale Panel panel (8.75, 169.75, 382.5, 256.5) { state: "Full" }
+    rect bar (0, 30, 400, 34) { fill: Workbench.Bar }
+    rect border (0, 63, 400, 1) { fill: Workbench.Border }
+    text all (14, 52) "全部组件" { size: 13 color: #4daafc }
+    path allUnderline "M14 54 H66" { stroke: #4daafc }
+    text separator (72, 52) "›" { size: 12 color: Workbench.Hint }
+    text component (84, 52) "发布面板" { size: 13 color: #4daafc }
+    path underline "M84 54 H136" { stroke: #4daafc }
+    text current (142, 52) "›  完整画面" { size: 13 color: Workbench.Text }
+    path stack "M375 40 L383 44 L375 48 L367 44 Z M367 47 L375 51 L383 47 M367 50 L375 54 L383 50" { fill: none stroke: Workbench.Text strokeWidth: 1.2 }
+    scale Panel panel (8.75, 203.75, 382.5, 256.5) { state: "Full" }
   }
 }
 
