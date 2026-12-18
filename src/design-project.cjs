@@ -1,0 +1,164 @@
+const vscode = require("vscode");
+
+const configName = "lloom.design.json";
+const configGlob = "**/" + configName;
+const sourceGlob = "**/*.{lloom,svg}";
+const excluded = "**/{.git,node_modules}/**";
+const uriPath = uri => process.platform === "win32" && uri.scheme === "file" ? uri.path.toLowerCase() : uri.path;
+const uriKey = uri => uri.with({ path: uriPath(uri) }).toString();
+const localPath = (root, uri) => uri.path.slice(root.path.length).replace(/^\//, "");
+const parentOf = uri => vscode.Uri.joinPath(uri, "..");
+const contains = (root, uri) => root.scheme === uri.scheme && root.authority === uri.authority
+  && (uriPath(uri) === uriPath(root) || uriPath(uri).startsWith(uriPath(root).replace(/\/$/, "") + "/"));
+
+function registerDesignProject(assets) {
+  const panels = new Map();
+  return vscode.commands.registerCommand("lloom.openDesignProject", async uri => {
+    try {
+      const config = await pickProject(uri);
+      if (!config) return;
+      const existing = panels.get(uriKey(config));
+      if (existing) {
+        existing.reveal();
+        return;
+      }
+      const panel = vscode.window.createWebviewPanel("lloom.design", "lloom Design", vscode.ViewColumn.Active, {
+        enableScripts: true, localResourceRoots: [assets], retainContextWhenHidden: true,
+      });
+      panels.set(uriKey(config), panel);
+      bindProject(panel, assets, config, () => panels.delete(uriKey(config)));
+    } catch (error) {
+      void vscode.window.showErrorMessage("lloom Design: " + error.message);
+    }
+  });
+}
+
+async function pickProject(uri) {
+  if (uri?.path?.endsWith("/" + configName)) return uri;
+  const active = vscode.window.activeTextEditor?.document.uri;
+  const configs = await vscode.workspace.findFiles(configGlob, excluded);
+  if (configs.length === 1) return configs[0];
+  if (configs.length) {
+    const nearest = active && configs.filter(config => contains(parentOf(config), active))
+      .sort((first, second) => second.path.length - first.path.length)[0];
+    if (nearest) return nearest;
+    const selected = await vscode.window.showQuickPick(configs.map(config => ({
+      label: vscode.workspace.asRelativePath(parentOf(config), true), description: configName, config,
+    })), { placeHolder: "选择 lloom 设计工程" });
+    return selected?.config;
+  }
+  const selected = await vscode.window.showOpenDialog({
+    canSelectMany: false, filters: { "lloom 工程配置": ["json"] }, openLabel: "打开 lloom 设计工程",
+  });
+  const config = selected?.[0];
+  if (config && !config.path.endsWith("/" + configName))
+    throw new Error("请选择 " + configName);
+  return config;
+}
+
+function bindProject(panel, assets, config, onDispose) {
+  const { webview } = panel;
+  const root = parentOf(config);
+  let sources = new Map();
+  let timer;
+  let revision = 0;
+  let ready = false;
+  let disposed = false;
+  const read = async uri => vscode.workspace.textDocuments.find(document => uriKey(document.uri) === uriKey(uri))?.getText()
+    ?? new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
+  const scan = async () => {
+    const request = ++revision;
+    try {
+      const [draft, files, configs] = await Promise.all([
+        read(config),
+        vscode.workspace.findFiles(new vscode.RelativePattern(root, sourceGlob), excluded),
+        vscode.workspace.findFiles(new vscode.RelativePattern(root, configGlob), excluded),
+      ]);
+      const nested = configs.filter(uri => uriKey(uri) !== uriKey(config)).map(parentOf);
+      const entries = await Promise.all(files.filter(uri => !nested.some(folder => contains(folder, uri)))
+        .sort((first, second) => first.path.localeCompare(second.path))
+        .map(async uri => [localPath(root, uri), uri, await read(uri)]));
+      if (disposed || request !== revision) return;
+      const designs = entries.filter(([path]) => /\.lloom$/i.test(path));
+      sources = new Map(designs.map(([path, uri]) => [path, uri]));
+      const content = entries => entries.map(([path, , source]) => [path, source]);
+      void webview.postMessage({
+        type: "project", config: draft, sources: content(designs),
+        overlays: content(entries.filter(([path]) => /\.svg$/i.test(path))),
+      });
+    } catch (error) {
+      if (!disposed && request === revision) void webview.postMessage({ type: "error", message: error.message });
+    }
+  };
+  function schedule() {
+    if (!ready || disposed) return;
+    revision++;
+    clearTimeout(timer);
+    timer = setTimeout(() => void scan(), 150);
+  }
+  const messages = webview.onDidReceiveMessage(async message => {
+    if (message.type === "ready") {
+      ready = true;
+      schedule();
+      return;
+    }
+    const target = message.type === "openConfig" ? config : message.type === "openSource" && sources.get(message.path);
+    if (!target) return;
+    try {
+      const document = await vscode.workspace.openTextDocument(target);
+      const viewColumn = vscode.window.visibleTextEditors.find(editor =>
+        editor.document === document && editor.viewColumn !== panel.viewColumn)?.viewColumn ?? vscode.ViewColumn.Beside;
+      const line = Number.isSafeInteger(message.line) ? Math.min(document.lineCount - 1, Math.max(0, message.line - 1)) : 0;
+      const character = document.lineAt(line).firstNonWhitespaceCharacterIndex;
+      await vscode.window.showTextDocument(document, { viewColumn, selection: new vscode.Range(line, character, line, character) });
+    } catch (error) {
+      void vscode.window.showErrorMessage("lloom Design: " + error.message);
+    }
+  });
+  const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(root, "**/*.{lloom,json,svg}"));
+  const watch = uri => {
+    if (uri.path.endsWith("/" + configName) || (!uri.path.includes("/node_modules/") && /\.(lloom|svg)$/i.test(uri.path)))
+      schedule();
+  };
+  watcher.onDidCreate(watch);
+  watcher.onDidChange(watch);
+  watcher.onDidDelete(watch);
+  const changes = vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
+    if (contentChanges.length && contains(root, document.uri)) watch(document.uri);
+  });
+  const closes = vscode.workspace.onDidCloseTextDocument(document => {
+    if (contains(root, document.uri)) watch(document.uri);
+  });
+  panel.onDidDispose(() => {
+    disposed = true;
+    clearTimeout(timer);
+    watcher.dispose();
+    changes.dispose();
+    closes.dispose();
+    messages.dispose();
+    onDispose();
+  });
+
+  const script = webview.asWebviewUri(vscode.Uri.joinPath(assets, "project-vscode.js"));
+  const css = webview.asWebviewUri(vscode.Uri.joinPath(assets, "project-vscode.css"));
+  webview.html = `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src ${webview.cspSource}; script-src ${webview.cspSource};">
+  <title>lloom Design</title>
+  <link rel="stylesheet" href="${css}">
+</head>
+<body>
+  <main></main>
+  <section class="project-message">
+    <p id="project-status" role="status">正在读取设计工程…</p>
+    <button id="open-config" type="button">打开工程配置</button>
+  </section>
+  <script src="${script}"></script>
+</body>
+</html>`;
+}
+
+module.exports = { registerDesignProject };

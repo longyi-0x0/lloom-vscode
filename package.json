@@ -1,8 +1,8 @@
 {
   "name": "lloom-vscode",
-  "displayName": "lloom Gallery",
-  "description": "Open .lloom files as an interactive component gallery, with Copilot guidance for the Lloom DSL.",
-  "version": "0.1.7",
+  "displayName": "lloom",
+  "description": "Browse lloom design projects and preview individual .lloom files.",
+  "version": "0.3.1",
   "publisher": "longyi",
   "license": "MIT",
   "repository": "https://github.com/longyi-0x0/lloom-vscode.git",
@@ -14,6 +14,39 @@
   ],
   "main": "./dist/extension.cjs",
   "contributes": {
+    "commands": [
+      {
+        "command": "lloom.openDesignProject",
+        "title": "Open Design Project",
+        "category": "lloom"
+      },
+      {
+        "command": "lloom.gallery.back",
+        "title": "返回",
+        "icon": "$(arrow-left)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "lloom.gallery.back",
+          "when": "activeCustomEditorId == lloom.gallery && lloom.gallery.canGoBack",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "lloom.gallery.back",
+          "when": "activeCustomEditorId == lloom.gallery && lloom.gallery.canGoBack"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "lloom.openDesignProject",
+          "when": "resourceFilename == lloom.design.json"
+        }
+      ]
+    },
     "customEditors": [
       {
         "viewType": "lloom.gallery",
@@ -33,7 +66,7 @@
     ]
   },
   "scripts": {
-    "build": "esbuild src/webview.js --bundle --outfile=dist/webview.js && esbuild src/extension.cjs --bundle --platform=node --external:vscode --outfile=dist/extension.cjs",
+    "build": "esbuild src/webview.js --bundle --outfile=dist/webview.js && esbuild src/extension.cjs --bundle --platform=node --external:vscode --outfile=dist/extension.cjs && node scripts/build-design.mjs",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
@@ -44,6 +77,8 @@
   "files": [
     "dist/webview.js",
     "dist/webview.css",
+    "dist/project-vscode.js",
+    "dist/project-vscode.css",
     "dist/extension.cjs",
     "skills/lloom-document/SKILL.md",
     "LICENSE"

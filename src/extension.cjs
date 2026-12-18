@@ -1,14 +1,31 @@
 const vscode = require("vscode");
 const { buildCatalog } = require("./catalog.mjs");
 const { importOptions } = require("./imports.cjs");
+const { registerDesignProject } = require("./design-project.cjs");
 
 function activate(context) {
   const assets = vscode.Uri.joinPath(context.extensionUri, "dist");
+  context.subscriptions.push(registerDesignProject(assets));
+  let activeGallery;
+  const updateBackCommand = () => vscode.commands.executeCommand(
+    "setContext", "lloom.gallery.canGoBack", Boolean(activeGallery?.canGoBack),
+  );
+  context.subscriptions.push(vscode.commands.registerCommand("lloom.gallery.back", () =>
+    activeGallery?.panel.webview.postMessage({ type: "back" })));
 
   context.subscriptions.push(vscode.window.registerCustomEditorProvider("lloom.gallery", {
     resolveCustomTextEditor(document, panel) {
       const { webview } = panel;
       webview.options = { enableScripts: true, localResourceRoots: [assets] };
+      const gallery = { panel, canGoBack: false };
+      const updateActiveGallery = () => {
+        if (panel.active) activeGallery = gallery;
+        else if (activeGallery === gallery) activeGallery = undefined;
+        else return;
+        void updateBackCommand();
+      };
+      const viewState = panel.onDidChangeViewState(updateActiveGallery);
+      updateActiveGallery();
 
       const sendDocument = () => {
         const path = vscode.workspace.asRelativePath(document.uri);
@@ -22,20 +39,20 @@ function activate(context) {
       };
       const ready = webview.onDidReceiveMessage(message => {
         if (message === "ready") sendDocument();
-        if (message?.type === "openSource" && Number.isSafeInteger(message.line)) {
-          const line = Math.max(0, Math.min(document.lineCount - 1, message.line - 1));
-          const character = document.lineAt(line).firstNonWhitespaceCharacterIndex;
-          const selection = new vscode.Range(line, character, line, character);
-          const editor = vscode.window.visibleTextEditors.find(editor =>
-            editor.document === document && editor.viewColumn !== panel.viewColumn);
-          const viewColumn = editor?.viewColumn ?? vscode.ViewColumn.Beside;
-          void vscode.window.showTextDocument(document, { viewColumn, selection });
+        if (message?.type === "navigation" && gallery.canGoBack !== message.canGoBack) {
+          gallery.canGoBack = message.canGoBack === true;
+          if (activeGallery === gallery) void updateBackCommand();
         }
       });
       const changes = vscode.workspace.onDidChangeTextDocument(event => {
         if (event.document === document) sendDocument();
       });
       panel.onDidDispose(() => {
+        if (activeGallery === gallery) {
+          activeGallery = undefined;
+          void updateBackCommand();
+        }
+        viewState.dispose();
         ready.dispose();
         changes.dispose();
       });

@@ -1,6 +1,12 @@
-# lloom Gallery for VS Code
+# lloom for VS Code
 
-Open a `.lloom` file in VS Code to see all its regions in lloom Gallery. Filter the thumbnails by region or state, or navigate with the collapsible catalog. Open a region with multiple states to compare them, then select a state for a larger preview. The detail toolbar can open the corresponding source declaration beside the gallery and show an interactive layer stack when multiple layers are visible. The preview follows your VS Code theme.
+Run **lloom: Open Design Project** from the Command Palette, or right-click `lloom.design.json` in Explorer. lloom Design groups artboards across the project by page and device. Filter the canvas, compare states, and preview device chrome and safe areas. Changes to project files refresh the canvas, including unsaved edits in VS Code. **打开工程配置** opens the project JSON, and **图层 → 打开源码** opens the active artboard declaration beside the canvas.
+
+Each project collects its own `.lloom` files and resolves relative imports within that project. A nested folder with its own `lloom.design.json` opens as a separate project.
+
+## Gallery
+
+Open a `.lloom` file in VS Code to browse its regions in grouped thumbnail grids. Filter by region or state. Open a region with multiple states to compare them, then select a state for a larger preview. Use the back arrow in the editor title or press Escape to go back one level. The bottom bar shows the current selection and offers interactive layer controls when available. To edit the file, use VS Code's **Reopen Editor With… → Text Editor**. The preview follows your VS Code theme.
 
 The gallery lists regions declared in the open file. Relative imports from local `.lloom` files are resolved from the file that declares each import. The preview also resolves npm package subpaths for installed packages that export `.lloom` files. Resolution starts from the importing file, so a project can use its own dependency versions.
 
@@ -10,7 +16,7 @@ The extension also contributes a Copilot Chat Agent Skill for Lloom DSL work. It
 
 ## Development
 
-Run `npm ci` in this repository, open it in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file in that window.
+Build the shared canvas from a [lloom source checkout](https://github.com/longyi-0x0/lloom) with `pnpm install --frozen-lockfile` and `pnpm run build`. Set `LLOOM_SOURCE_ROOT` to its absolute path when working outside the lloom repository's `.lib/lloom-plugin/vscode` checkout. Run `npm ci` here, open this repository in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file or run **lloom: Open Design Project** in that window.
 
 To build an installable extension, run `npx @vscode/vsce package` after installing dependencies. Install the resulting VSIX using **Extensions: Install from VSIX…**.
 

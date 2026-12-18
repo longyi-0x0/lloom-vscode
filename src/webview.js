@@ -4,14 +4,9 @@ import "./webview.css";
 
 const vscode = acquireVsCodeApi();
 const root = document.getElementById("gallery");
-const compact = matchMedia("(max-width: 560px)");
 const icons = {
-  catalog: "M1 2h16v14H1z M7 2v14",
   chevron: "M4 7l5 5 5-5",
-  region: "M9 3l6 6-6 6-6-6z",
-  state: "M5.5 4h7v10l-3.5-2-3.5 2z",
   search: "M12 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M11 12l5 5",
-  source: "M5 4 0 9l5 5 M13 4l5 5-5 5 M11 2 7 16",
   layers: "M9 2l8 4-8 4-8-4z M1 9l8 4 8-4 M1 12l8 4 8-4",
   reset: "M3 3v5h5 M3 8a6 6 0 1 1 .7 5",
   error: "M15 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M6 6l6 6 M12 6l-6 6",
@@ -55,37 +50,23 @@ function iconButton(name, label, action, showLabel = false) {
 const restored = vscode.getState() ?? {};
 let selection = restored.selection ?? null;
 let layered = Boolean(restored.layered);
-let catalogOpen = restored.catalogOpen ?? !compact.matches;
 let catalog = { components: [], diagnostics: [] };
 let groups = new Map();
 let stageView;
-const foldedGroups = new Set(restored.foldedGroups);
-const foldedComponents = new Set(restored.foldedComponents);
-const selectionRows = [];
+const browsePositions = new Map();
+const tiles = new Map();
+const stateCards = new Map();
 
 function save() {
-  vscode.setState({
-    selection, layered, catalogOpen, query: search.value,
-    foldedGroups: [...foldedGroups], foldedComponents: [...foldedComponents],
-  });
+  vscode.setState({ selection, layered, query: search.value });
+  vscode.postMessage({ type: "navigation", canGoBack: Boolean(selection) });
 }
 
-const sidebar = element("nav", "catalog");
-sidebar.id = "catalog";
-sidebar.setAttribute("aria-label", "组件目录");
-const catalogHeader = element("div", "catalog-header");
-const closeCatalog = iconButton("catalog", "收起目录", () => setCatalogOpen(false, true));
-const count = element("span", "muted catalog-count");
-const all = button("all-components", () => select(null), "全部组件", count);
-catalogHeader.append(closeCatalog, all);
-const tree = element("div", "catalog-tree");
-sidebar.append(catalogHeader, tree);
-
-const main = element("div", "main");
 const toolbar = element("header", "toolbar");
-const openCatalog = iconButton("catalog", "展开目录", () => setCatalogOpen(true, true));
-openCatalog.id = "open-catalog";
-openCatalog.setAttribute("aria-controls", sidebar.id);
+const overviewHeading = element("h1", "overview-heading", "全部组件");
+overviewHeading.tabIndex = -1;
+const overviewCount = element("span", "muted subtitle");
+const detailBar = element("footer", "detail-bar");
 const heading = element("h1", "view-heading");
 heading.tabIndex = -1;
 const subtitle = element("span", "muted subtitle");
@@ -97,6 +78,7 @@ search.placeholder = "筛选组件或状态";
 search.setAttribute("aria-label", search.placeholder);
 search.value = restored.query ?? "";
 search.addEventListener("input", () => {
+  content.scrollTop = 0;
   renderOverview();
   save();
 });
@@ -107,13 +89,10 @@ const view = iconButton("layers", "分层", () => {
   renderView();
   save();
 }, true);
-const source = iconButton("source", "源码", () => {
-  const { component, state } = current();
-  openSource(state?.firstLine ?? component?.line ?? catalog.diagnostics[0]?.line ?? 1);
-}, true);
 const actions = element("div", "toolbar-actions");
-actions.append(dimensions, reset, view, source);
-toolbar.append(openCatalog, heading, subtitle, filter, actions);
+actions.append(dimensions, reset, view);
+toolbar.append(overviewHeading, overviewCount, filter);
+detailBar.append(heading, subtitle, actions);
 
 const content = element("div", "content");
 const diagnostics = element("details", "diagnostics");
@@ -122,31 +101,11 @@ const issueCount = element("span");
 summary.append(icon("chevron"), issueCount);
 const issues = element("ul");
 diagnostics.append(summary, issues);
-main.append(toolbar, content, diagnostics);
-root.append(sidebar, main);
-
-function openSource(line) {
-  vscode.postMessage({ type: "openSource", line });
-}
+root.append(toolbar, content, detailBar, diagnostics);
 
 function hasPreviews() {
   return catalog.components.some(component => component.preview || component.states.some(state => state.preview));
 }
-
-function updateCatalogVisibility() {
-  sidebar.hidden = !catalogOpen || !hasPreviews();
-  openCatalog.hidden = !sidebar.hidden || !hasPreviews();
-  openCatalog.setAttribute("aria-expanded", String(!sidebar.hidden));
-}
-
-function setCatalogOpen(open, moveFocus = false) {
-  catalogOpen = open;
-  updateCatalogVisibility();
-  if (moveFocus) (open ? closeCatalog : openCatalog).focus();
-  save();
-}
-
-compact.addEventListener("change", () => setCatalogOpen(!compact.matches));
 
 function current() {
   const component = catalog.components.find(item => item.id === selection?.componentId);
@@ -154,88 +113,23 @@ function current() {
   return { component, state };
 }
 
-function select(component, state, focusHeading = false) {
+function select(component, state) {
+  const previous = current();
+  if (!previous.state) browsePositions.set(previous.component?.id, content.scrollTop);
   selection = component ? { componentId: component.id, stateId: state?.id ?? null } : null;
   layered = false;
-  updateSelectionRows();
   renderView();
-  if (focusHeading) heading.focus();
+  if (!state) content.scrollTop = browsePositions.get(component?.id) ?? 0;
+  const trigger = !component ? tiles.get(previous.component?.id) : !state && stateCards.get(previous.state?.id);
+  (trigger || (component ? heading : overviewHeading)).focus({ preventScroll: true });
   save();
 }
 
-function selectComponent(component, focusHeading) {
-  select(component, component.states.length === 1 ? component.states[0] : undefined, focusHeading);
-}
-
-function setCurrent(control, selected) {
-  if (selected) control.setAttribute("aria-current", "true");
-  else control.removeAttribute("aria-current");
-}
-
-function updateSelectionRows() {
-  catalogHeader.classList.toggle("selected", !selection);
-  setCurrent(all, !selection);
-  for (const { row, control, componentId, stateId } of selectionRows) {
-    const selected = componentId === selection?.componentId && stateId === selection?.stateId;
-    row.classList.toggle("selected", selected);
-    setCurrent(control, selected);
-  }
-}
-
-function disclosure(control, children, folded, key) {
-  const update = () => {
-    children.hidden = folded.has(key);
-    control.setAttribute("aria-expanded", String(!children.hidden));
-  };
-  control.addEventListener("click", () => {
-    if (folded.has(key)) folded.delete(key);
-    else folded.add(key);
-    update();
-    save();
-  });
-  update();
-}
-
-function componentRow(component) {
-  const container = element("div");
-  const row = element("div", "component-row");
-  const label = [...component.group.slice(1), component.name].join(" / ");
-  const control = button("tree-link", () => selectComponent(component), icon("region"), element("span", "row-label", label));
-  control.title = label;
-  selectionRows.push({ row, control, componentId: component.id, stateId: null });
-  if (component.states.length) {
-    const toggle = button("component-toggle", undefined, icon("chevron"));
-    toggle.setAttribute("aria-label", `${component.name}的状态`);
-    const children = element("div", "state-rows");
-    for (const state of component.states) {
-      const stateRow = button("state-row", () => select(component, state), icon("state"), element("span", "row-label", state.name));
-      stateRow.title = state.name;
-      children.append(stateRow);
-      selectionRows.push({ row: stateRow, control: stateRow, componentId: component.id, stateId: state.id });
-    }
-    row.append(toggle);
-    container.append(row, children);
-    disclosure(toggle, children, foldedComponents, component.id);
-  } else {
-    container.append(row);
-  }
-  row.append(control);
-  return container;
-}
-
-function renderTree() {
-  selectionRows.length = 0;
-  count.textContent = catalog.components.length;
-  all.setAttribute("aria-label", "全部组件");
-  tree.replaceChildren();
-  for (const [group, components] of groups) {
-    const toggle = button("group-toggle", undefined, icon("chevron"), element("span", "row-label", group || "未分组"));
-    const children = element("div");
-    children.append(...components.map(componentRow));
-    tree.append(toggle, children);
-    disclosure(toggle, children, foldedGroups, group);
-  }
-  updateSelectionRows();
+function goBack() {
+  const { component, state } = current();
+  if (!component) return;
+  if (state && component.states.length > 1) select(component);
+  else select(null);
 }
 
 function previewImage(preview, label = "") {
@@ -272,8 +166,10 @@ function overviewTile(component, states) {
   const detail = states.length
     ? states.map(state => state.name).join("  ·  ")
     : component.preview && formatSize(component.width, component.height);
-  return button("tile", () => selectComponent(component, true), surface,
+  const tile = button("tile", () => select(component, component.states.length === 1 ? component.states[0] : undefined), surface,
     element("span", "tile-name", component.name), element("span", "tile-detail muted", detail || ""));
+  tiles.set(component.id, tile);
+  return tile;
 }
 
 function renderOverview() {
@@ -281,6 +177,7 @@ function renderOverview() {
   let componentsShown = 0;
   let statesShown = 0;
   content.replaceChildren();
+  tiles.clear();
   for (const [group, components] of groups) {
     const grid = element("div", "overview-grid");
     for (const component of components) {
@@ -298,17 +195,20 @@ function renderOverview() {
       content.append(section);
     }
   }
-  subtitle.textContent = `${componentCount(componentsShown)} · ${stateCount(statesShown)}`;
+  overviewCount.textContent = `${componentCount(componentsShown)} · ${stateCount(statesShown)}`;
   if (!componentsShown) content.append(status("没有匹配的组件或状态"));
 }
 
 function renderComparison(component) {
   const grid = element("div", "comparison-grid");
+  stateCards.clear();
   for (const state of component.states) {
     const surface = element("span", "comparison-preview");
     surface.append(state.preview ? previewImage(state.preview) : element("span", "muted", state.problem ?? "无法预览"));
-    grid.append(button("comparison-card", () => select(component, state, true), surface,
-      element("span", "comparison-name", state.name)));
+    const card = button("comparison-card", () => select(component, state), surface,
+      element("span", "comparison-name", state.name));
+    stateCards.set(state.id, card);
+    grid.append(card);
   }
   content.append(grid);
 }
@@ -339,6 +239,8 @@ function renderView() {
   stageView?.destroy();
   stageView = undefined;
   content.replaceChildren();
+  tiles.clear();
+  stateCards.clear();
   content.scrollTop = 0;
   const { component, state } = current();
   const available = hasPreviews();
@@ -348,23 +250,31 @@ function renderView() {
   const preview = item?.preview;
   const activeStack = Boolean(preview?.stack && layered);
 
-  heading.textContent = state ? `${component.name}  ›  ${state.name}` : component?.name ?? (overview ? "全部组件" : "");
-  heading.hidden = !available;
-  subtitle.hidden = !overview && !compare;
-  filter.hidden = !overview;
+  toolbar.hidden = !overview;
+  detailBar.hidden = !component;
+  if (state && component.states.length > 1) {
+    const parent = button("breadcrumb-back", goBack, component.name);
+    parent.title = "返回状态对照";
+    const separator = element("span", undefined, " › ");
+    separator.setAttribute("aria-hidden", "true");
+    const active = element("span", undefined, state.name);
+    active.setAttribute("aria-current", "page");
+    heading.replaceChildren(parent, separator, active);
+  } else {
+    heading.textContent = state ? `${component.name}  ›  ${state.name}` : component?.name ?? "";
+  }
+  subtitle.hidden = !compare;
   dimensions.hidden = !preview;
   dimensions.textContent = preview ? formatSize(preview.width, preview.height) : "";
   view.hidden = !preview?.stack;
   view.setAttribute("aria-pressed", String(activeStack));
   reset.hidden = !activeStack;
-  actions.hidden = overview;
-  source.classList.toggle("separated", Boolean(preview?.stack));
 
   content.className = `content ${overview ? "overview" : compare ? "comparison" : "canvas"}`;
   if (overview) {
     renderOverview();
   } else if (compare) {
-    subtitle.textContent = `${component.id}  ·  ${stateCount(component.states.length)}`;
+    subtitle.textContent = stateCount(component.states.length);
     renderComparison(component);
   } else if (activeStack) {
     renderStack(preview.stack, state?.name ?? component.name);
@@ -392,13 +302,23 @@ function renderDiagnostics() {
   }));
 }
 
-sidebar.hidden = openCatalog.hidden = toolbar.hidden = diagnostics.hidden = true;
+toolbar.hidden = detailBar.hidden = diagnostics.hidden = true;
+root.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !selection) return;
+  event.preventDefault();
+  goBack();
+});
 window.addEventListener("message", ({ data }) => {
+  if (data?.type === "back") {
+    goBack();
+    return;
+  }
   if (!data?.catalog) return;
+  const scrollTop = content.scrollTop;
   catalog = data.catalog;
   groups = new Map();
   for (const component of catalog.components) {
-    const group = component.group[0] ?? "";
+    const group = component.group.join(" / ");
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(component);
   }
@@ -406,11 +326,9 @@ window.addEventListener("message", ({ data }) => {
   const { component, state } = current();
   if (!component || !hasPreviews()) selection = null;
   else if (!state) selection.stateId = component.states.length === 1 ? component.states[0].id : null;
-  renderTree();
-  updateCatalogVisibility();
   renderDiagnostics();
   renderView();
-  toolbar.hidden = false;
+  content.scrollTop = scrollTop;
   save();
 });
 
