@@ -1,6 +1,8 @@
 # lloom for VS Code
 
-Open `lloom.design.json` in Explorer or run **lloom: Open Design Project** from the Command Palette. lloom Design groups artboards across the project by page and device. Filter the canvas, compare states, and preview device chrome and safe areas. Changes to project files refresh the canvas, including unsaved edits in VS Code. Use **编辑工程配置** to edit and validate the project JSON in the canvas, then **保存并应用** to save the file. Use **Reopen Editor With… → Text Editor** to edit the JSON directly, or **图层 → 打开源码** to open an artboard declaration beside the canvas.
+Open `lloom.design.json` in Explorer or run **lloom: Open Design Project** from the Command Palette. The application overview shows pages as rows and devices as columns. Use the sidebar to filter the matrix or choose **打开工程…** to open another project. Switch between **显示宿主** and **仅看内容** to see the device frame and the space available to each page. Open an artboard to compare states, switch devices, or inspect its layers. Changes to project files refresh the canvas, including unsaved edits in VS Code. Use **编辑工程配置** to edit and validate the project JSON in the canvas, then **保存并应用** to save the file. Use **Reopen Editor With… → Text Editor** to edit the JSON directly, or **图层 → 打开源码** to open an artboard declaration beside the canvas.
+
+Devices can define an SVG background and a single `viewport`. A page with inherited size uses the viewport dimensions and renders at its offset inside the host. See the [VS Code design](https://github.com/longyi-0x0/lloom/blob/main/apps/design-web/docs/vscode.lloom) and the [project configuration reference](https://github.com/longyi-0x0/lloom/blob/main/docs/design-project.md).
 
 Each project collects its own `.lloom` files and resolves relative imports within that project. A nested folder with its own `lloom.design.json` opens as a separate project.
 
@@ -8,7 +10,7 @@ Each project collects its own `.lloom` files and resolves relative imports withi
 
 Open a `.lloom` file in VS Code to browse its regions in grouped thumbnail grids. Filter by region or state. Open a region with multiple states to compare them, then select a state for a larger preview. Use the thumbnails on the right to switch states directly. The top bar shows breadcrumbs from **全部 Region** to the current selection and offers layer controls when available. Use the breadcrumbs to jump to the overview or a Region's state comparison. The back arrow in the editor title and Escape go back one level. To edit the file, use VS Code's **Reopen Editor With… → Text Editor**. The preview follows your VS Code theme.
 
-The gallery lists regions declared in the open file. Relative imports from local `.lloom` files are resolved from the file that declares each import. The preview also resolves npm package subpaths for installed packages that export `.lloom` files. Resolution starts from the importing file, so a project can use its own dependency versions.
+The gallery lists regions declared in the open file and resolves inherited page sizes from the nearest `lloom.design.json`. Relative imports from local `.lloom` files are resolved from the file that declares each import. The preview also resolves npm package subpaths for installed packages that export `.lloom` files. Resolution starts from the importing file, so a project can use its own dependency versions.
 
 The extension also contributes a Copilot Chat Agent Skill for Lloom DSL work. It directs Copilot to the [canonical lloom-document skill and references](https://github.com/longyi-0x0/lloom/tree/main/skills/lloom-document) when creating or editing `.lloom` syntax.
 

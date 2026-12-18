@@ -31,13 +31,24 @@ function diagnosticLine(source, regions, message) {
 
 export function buildCatalog(path, source, options) {
   const diagnostics = [];
+  const sizeProblems = new Map();
   let regions;
   let documents;
   let problem;
 
   try {
     regions = readSourceRegions(source);
-    documents = new Map(readDocuments(source, options).map(document => [document.id, document]));
+    const parsed = readDocuments(source, {
+      ...options,
+      onRegionSizeError(error, moduleId) {
+        const location = error.message.match(/^第(\d+)行：([^ ]+)/);
+        const local = !moduleId || moduleId === options?.id || moduleId === path;
+        diagnostics.push({ path: local ? path : moduleId,
+          line: location ? Number(location[1]) : undefined, message: error.message });
+        if (local && location) sizeProblems.set(location[2], error.message);
+      },
+    });
+    documents = new Map(parsed.map(document => [document.id, document]));
   } catch (error) {
     problem = error.message;
     diagnostics.push({ path, line: diagnosticLine(source, regions, problem), message: problem });
@@ -59,7 +70,7 @@ export function buildCatalog(path, source, options) {
       height: document?.height,
       line,
       source: definition,
-      problem,
+      problem: sizeProblems.get(region.id) ?? problem,
       states: region.states.map(state => ({
         id: state.id,
         name: state.name,

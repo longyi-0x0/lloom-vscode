@@ -2,7 +2,7 @@
   "name": "lloom-vscode",
   "displayName": "lloom",
   "description": "Browse lloom design projects and preview individual .lloom files.",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "publisher": "longyi",
   "license": "MIT",
   "repository": "https://github.com/longyi-0x0/lloom-vscode.git",
@@ -76,7 +76,7 @@
     ]
   },
   "scripts": {
-    "build": "esbuild src/webview.js --bundle --outfile=dist/webview.js && esbuild src/extension.cjs --bundle --platform=node --external:vscode --outfile=dist/extension.cjs && node scripts/build-design.mjs",
+    "build": "esbuild src/webview.js --bundle --outfile=dist/webview.js && node scripts/build-design.mjs",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {

@@ -43,6 +43,10 @@ async function pickProject(uri) {
     })), { placeHolder: "选择 lloom 设计工程" });
     return selected?.config;
   }
+  return browseForProject();
+}
+
+async function browseForProject() {
   const selected = await vscode.window.showOpenDialog({
     canSelectMany: false, filters: { "lloom 工程配置": ["json"] }, openLabel: "打开 lloom 设计工程",
   });
@@ -97,6 +101,15 @@ function bindProject(panel, assets, configDocument) {
     if (message.type === "ready") {
       ready = true;
       schedule();
+      return;
+    }
+    if (message.type === "openProject") {
+      try {
+        const selected = await browseForProject();
+        if (selected) await vscode.commands.executeCommand("vscode.openWith", selected, designView);
+      } catch (error) {
+        void vscode.window.showErrorMessage("lloom Design: " + error.message);
+      }
       return;
     }
     if (message.type === "saveConfig") {

@@ -1,6 +1,8 @@
 const { readFileSync, realpathSync, statSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const { dirname, resolve } = require("node:path");
+const { readDesignProject, projectSizeResolver } = require("lloom-project-config");
+const { findProjectConfig } = require("lloom-project-discovery");
 
 const maxBytes = 8 * 1024 * 1024;
 const isLloomFile = path => /\.lloom$/i.test(path);
@@ -9,8 +11,19 @@ const packageSubpath = /^(?:@[\w.-]+\/)?[\w-][\w.-]*(?:\/[\w-][\w.-]*)+$/;
 
 function importOptions(path, readOpenSource = () => undefined) {
   const loaded = new Map();
+  let resolveRegionSize = projectSizeResolver();
+  const config = findProjectConfig(path);
+  if (config) {
+    try {
+      const source = readOpenSource(config) ?? readFileSync(config, "utf8");
+      resolveRegionSize = projectSizeResolver(readDesignProject(source).devices);
+    } catch (error) {
+      resolveRegionSize = () => { throw error; };
+    }
+  }
   return {
     id: path,
+    resolveRegionSize,
     resolveImport(specifier, importer) {
       if (!isLloomFile(specifier)) return;
 
