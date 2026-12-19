@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { cpSync, existsSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { build } from "esbuild";
@@ -38,3 +38,9 @@ await Promise.all([build({
   bundle: true,
   target: "chrome128",
 })]);
+
+// Bundle the same skill revision as the editor, including its local references.
+const skill = "skills/lloom-document";
+const target = resolve(root, "dist", skill);
+rmSync(target, { recursive: true, force: true });
+cpSync(resolve(source, skill), target, { recursive: true });

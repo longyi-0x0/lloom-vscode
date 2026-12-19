@@ -71,7 +71,7 @@
     ],
     "chatSkills": [
       {
-        "path": "./skills/lloom-document/SKILL.md"
+        "path": "./dist/skills/lloom-document/SKILL.md"
       }
     ]
   },
@@ -88,7 +88,7 @@
     "dist/project-vscode.js",
     "dist/project-vscode.css",
     "dist/extension.cjs",
-    "skills/lloom-document/SKILL.md",
+    "dist/skills/lloom-document/**",
     "LICENSE"
   ]
 }
