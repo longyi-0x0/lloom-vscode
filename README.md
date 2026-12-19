@@ -1,10 +1,10 @@
 # lloom for VS Code
 
-The project workspace uses a full-height navigation rail. The grouping menu switches the tree and canvas between Pages and Surfaces. Double-click an artboard to inspect it, use Flow to review transitions, or use Run to preview a starting page at a configured viewport. New Page creates a .lloom file in the project folder.
+The project workspace uses a full-height navigation rail. The grouping menu switches the tree and canvas between Pages and Platforms. Double-click an artboard to inspect it, use Flow to review transitions, or use Run to preview a starting page at a configured viewport. New Page creates a .lloom file in the project folder.
 
 Run uses the Region's `default state` when no state is selected. Event annotations such as `@setState` update the current component instance. A page event can navigate to another page when the project's `flows` entry specifies its `event` name.
 
-Open `lloom.design.json` in Explorer or run **lloom: Open Design Project** from the Command Palette. The application overview shows pages as rows and surfaces as columns. Use the sidebar to filter the matrix or choose **打开工程…** to open another project. Switch between **显示宿主** and **仅看内容** to see the host frame and the space available to each page. Open an artboard to compare states, switch surfaces, or inspect its layers. Changes to project files refresh the canvas, including unsaved edits in VS Code. Use **编辑工程配置** to edit and validate the project JSON in the canvas, then **保存并应用** to save the file. Use **Reopen Editor With… → Text Editor** to edit the JSON directly, or **图层 → 打开源码** to open an artboard declaration beside the canvas.
+Open `lloom.design.json` in Explorer or run **lloom: Open Design Project** from the Command Palette. Platforms with one surface list pages directly. Use the sidebar to filter the matrix or choose **打开工程…** to open another project. Switch between **显示宿主** and **仅看内容** to see the host frame and the space available to each page. Open an artboard to compare states, switch surfaces, or inspect its layers. Changes to project files refresh the canvas, including unsaved edits in VS Code. Use **编辑工程配置** to edit and validate the project JSON in the canvas, then **保存并应用** to save the file. Use **Reopen Editor With… → Text Editor** to edit the JSON directly, or **图层 → 打开源码** to open an artboard declaration beside the canvas.
 
 Define each platform and its host spaces in `platforms.<platform>.surfaces`. Use `@viewport("Codex/Chat")` for the full space or its single `viewport` rectangle. With `viewports`, include the area name, as in `@viewport("Codex/Chat/actions")`. Design combines Regions with the same page, platform, and space on one artboard. When inspecting layers, select a viewport to open its source. See the [project configuration reference](https://github.com/longyi-0x0/lloom/blob/main/docs/design-project.md).
 
@@ -18,7 +18,7 @@ The gallery lists regions declared in the open file and resolves inherited page 
 
 The extension also contributes a Copilot Chat Agent Skill for Lloom DSL work. It directs Copilot to the [canonical lloom-document skill and references](https://github.com/longyi-0x0/lloom/tree/main/skills/lloom-document) when creating or editing `.lloom` syntax.
 
-[Gallery design](docs/gallery.lloom) illustrates the single-file preview, including its empty and diagnostic states.
+[Gallery design](https://github.com/longyi-0x0/lloom/blob/main/apps/design/docs/hosts/vscode-gallery.lloom) illustrates the single-file preview, including its empty and diagnostic states.
 
 ## Development
 
