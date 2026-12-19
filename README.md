@@ -2,6 +2,8 @@
 
 The project workspace uses a full-height navigation rail. The grouping menu switches the tree and canvas between Pages and Surfaces. Double-click an artboard to inspect it, use Flow to review transitions, or use Run to preview a starting page at a configured viewport. New Page creates a .lloom file in the project folder.
 
+Run uses the Region's `default state` when no state is selected. Event annotations such as `@setState` update the current component instance. A page event can navigate to another page when the project's `flows` entry specifies its `event` name.
+
 Open `lloom.design.json` in Explorer or run **lloom: Open Design Project** from the Command Palette. The application overview shows pages as rows and surfaces as columns. Use the sidebar to filter the matrix or choose **打开工程…** to open another project. Switch between **显示宿主** and **仅看内容** to see the host frame and the space available to each page. Open an artboard to compare states, switch surfaces, or inspect its layers. Changes to project files refresh the canvas, including unsaved edits in VS Code. Use **编辑工程配置** to edit and validate the project JSON in the canvas, then **保存并应用** to save the file. Use **Reopen Editor With… → Text Editor** to edit the JSON directly, or **图层 → 打开源码** to open an artboard declaration beside the canvas.
 
 Define host spaces in `surfaces`. Use `@viewport("Chat")` for the full surface or its single `viewport` rectangle. With `viewports`, always name the area explicitly, as in `@viewport("Chat/actions")`. Design combines Regions bound to the same page and surface on one artboard. When inspecting layers, select the viewport to open its source. See the [VS Code design](https://github.com/longyi-0x0/lloom/blob/main/apps/design-web/docs/vscode.lloom) and the [project configuration reference](https://github.com/longyi-0x0/lloom/blob/main/docs/design-project.md).
@@ -20,7 +22,7 @@ The extension also contributes a Copilot Chat Agent Skill for Lloom DSL work. It
 
 ## Development
 
-Build the shared canvas from a [lloom source checkout](https://github.com/longyi-0x0/lloom) with `pnpm install --frozen-lockfile` and `pnpm run build`. Set `LLOOM_SOURCE_ROOT` to its absolute path when working outside the lloom repository's `.lib/lloom-plugin/vscode` checkout. Run `npm ci` here, open this repository in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file or run **lloom: Open Design Project** in that window.
+Build the shared Core, Gallery and project canvas from a [lloom source checkout](https://github.com/longyi-0x0/lloom) with `pnpm install --frozen-lockfile` and `pnpm run build`. Set `LLOOM_SOURCE_ROOT` to its absolute path when working outside the lloom repository's `.lib/lloom-plugin/vscode` checkout. Run `npm ci` here, open this repository in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file or run **lloom: Open Design Project** in that window.
 
 To build an installable extension, run `npx @vscode/vsce package` after installing dependencies. Install the resulting VSIX using **Extensions: Install from VSIX…**.
 
