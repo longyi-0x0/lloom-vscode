@@ -16,7 +16,7 @@ function importOptions(path, readOpenSource = () => undefined) {
   if (config) {
     try {
       const source = readOpenSource(config) ?? readFileSync(config, "utf8");
-      resolveRegionSize = projectSizeResolver(readDesignProject(source).surfaces);
+      resolveRegionSize = projectSizeResolver(readDesignProject(source).platforms);
     } catch (error) {
       resolveRegionSize = () => { throw error; };
     }
