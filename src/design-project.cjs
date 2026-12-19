@@ -85,6 +85,7 @@ function bindProject(panel, assets, configDocument) {
       const content = entries => entries.map(([path, , source]) => [path, source]);
       void webview.postMessage({
         type: "project", config: configDocument.getText(), sources: content(designs),
+        dirty: configDocument.isDirty || vscode.workspace.textDocuments.some(document => document.isDirty && contains(root, document.uri) && /\.lloom$/i.test(document.uri.path)),
         overlays: content(entries.filter(([path]) => /\.svg$/i.test(path))),
       });
     } catch (error) {
@@ -110,6 +111,23 @@ function bindProject(panel, assets, configDocument) {
       } catch (error) {
         void vscode.window.showErrorMessage("lloom Design: " + error.message);
       }
+      return;
+    }
+    if (message.type === "createPage") {
+      let error;
+      try {
+        const { path, source } = message;
+        if (typeof path !== "string" || !/^[^/\\:*?"<>|\x00-\x1f]+\.lloom$/i.test(path) || typeof source !== "string")
+          throw new Error("页面文件无效。");
+        const target = vscode.Uri.joinPath(root, path);
+        const edit = new vscode.WorkspaceEdit();
+        edit.createFile(target, { overwrite: false, ignoreIfExists: false, contents: new TextEncoder().encode(source) });
+        if (!await vscode.workspace.applyEdit(edit)) throw new Error("无法创建页面。请检查文件名是否已存在。");
+        schedule();
+      } catch (failure) {
+        error = failure.message;
+      }
+      void webview.postMessage({ type: "pageCreated", error });
       return;
     }
     if (message.type === "saveConfig") {
@@ -147,6 +165,9 @@ function bindProject(panel, assets, configDocument) {
   const changes = vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
     if (contentChanges.length && contains(root, document.uri)) watch(document.uri);
   });
+  const saves = vscode.workspace.onDidSaveTextDocument(document => {
+    if (contains(root, document.uri)) watch(document.uri);
+  });
   const closes = vscode.workspace.onDidCloseTextDocument(document => {
     if (contains(root, document.uri)) watch(document.uri);
   });
@@ -156,6 +177,7 @@ function bindProject(panel, assets, configDocument) {
     watcher.dispose();
     changes.dispose();
     closes.dispose();
+    saves.dispose();
     messages.dispose();
   });
 
