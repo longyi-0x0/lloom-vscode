@@ -1,0 +1,4 @@
+interface:
+  display_name: "在 VS Code 使用 lloom"
+  short_description: "在 VS Code 打开画廊和工程，定位源码、预演流程并交接设计"
+  default_prompt: "使用 $lloom-vscode 帮我从工程画板定位到图层源码。"

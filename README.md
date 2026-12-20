@@ -18,9 +18,13 @@ Open a `.lloom` file in VS Code to browse its regions in grouped thumbnail grids
 
 The gallery lists regions declared in the open file and resolves inherited page sizes from the nearest `lloom.design.json`. Relative imports from local `.lloom` files are resolved from the file that declares each import. The preview also resolves npm package subpaths for installed packages that export `.lloom` files. Resolution starts from the importing file, so a project can use its own dependency versions.
 
-The extension also contributes a Copilot Chat Agent Skill for Lloom DSL work. The build bundles the skill and its references from the same lloom checkout as the editor.
-
 [Gallery design](https://github.com/longyi-0x0/lloom/blob/main/apps/design/docs/hosts/vscode-gallery.lloom) illustrates the single-file preview, including its empty and diagnostic states.
+
+## Agent skills
+
+The extension contributes four Copilot Chat skills. Use `lloom` to explain a design, `lloom-design` to create or review one, and `lloom-implement` to build and verify the application. They come from the same checkout as the editor. This repository maintains [lloom-vscode](skills/lloom-vscode/SKILL.md) for editor navigation, previews and handoff.
+
+To continue in the [Codex plugin](https://github.com/longyi-0x0/lloom-codex), check for unsaved edits first. Give Codex the saved file path, Region, state, dimensions and selection. Include the platform, surface and viewport for a project. Do not assume the editor selection or unsaved changes are shared. Ask `$lloom:lloom-codex` to preview that target before reviewing changes.
 
 ## Development
 

@@ -39,8 +39,10 @@ await Promise.all([build({
   target: "chrome128",
 })]);
 
-// Bundle the same skill revision as the editor, including its local references.
-const skill = "skills/lloom-document";
-const target = resolve(root, "dist", skill);
+// Ship the shared skills from the editor checkout and the host skill from this extension.
+const target = resolve(root, "dist/skills");
 rmSync(target, { recursive: true, force: true });
-cpSync(resolve(source, skill), target, { recursive: true });
+for (const name of ["lloom", "lloom-design", "lloom-implement"]) {
+  cpSync(resolve(source, "skills", name), resolve(target, name), { recursive: true });
+}
+cpSync(resolve(root, "skills/lloom-vscode"), resolve(target, "lloom-vscode"), { recursive: true });
