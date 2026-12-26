@@ -22,13 +22,13 @@ The gallery lists regions declared in the open file and resolves inherited page 
 
 ## Agent skills
 
-The extension contributes four Copilot Chat skills. Use `lloom` to explain a design, `lloom-design` to create or review one, and `lloom-implement` to build and verify the application. They come from the same checkout as the editor. This repository maintains [lloom-vscode](skills/lloom-vscode/SKILL.md) for editor navigation, previews and handoff.
+The extension contributes four Copilot Chat skills. Use `lloom` to explain a design, `lloom-design` to create or review one, and `lloom-implement` to build and verify the application. The extension packages them from [lloom-skills](https://github.com/longyi-0x0/lloom-skills). This repository maintains [lloom-vscode](skills/lloom-vscode/SKILL.md) for editor navigation, previews and handoff.
 
 To continue in the [Codex plugin](https://github.com/longyi-0x0/lloom-codex), check for unsaved edits first. Give Codex the saved file path, Region, state, dimensions and selection. Include the platform, surface and viewport for a project. Do not assume the editor selection or unsaved changes are shared. Ask `$lloom:lloom-codex` to preview that target before reviewing changes.
 
 ## Development
 
-Build the shared Core, Gallery and project canvas from a [lloom source checkout](https://github.com/longyi-0x0/lloom) with `pnpm install --frozen-lockfile` and `pnpm run build`. Set `LLOOM_SOURCE_ROOT` to its absolute path when working outside the lloom repository's `.lib/lloom-plugin/vscode` checkout. Run `npm ci` here, open this repository in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file or run **lloom: Open Design Project** in that window.
+Build the [lloom workspace](https://github.com/longyi-0x0/lloom-workspace) with `pnpm install --frozen-lockfile` and `pnpm run build`. For separate checkouts, install dependencies in [lloom-design](https://github.com/longyi-0x0/lloom-design) and set `LLOOM_DESIGN_ROOT` and `LLOOM_SKILLS_ROOT` to the Design and [Skills](https://github.com/longyi-0x0/lloom-skills) checkout paths. Run `npm ci` here, open this repository in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file or run **lloom: Open Design Project** in that window.
 
 To build an installable extension, run `npx @vscode/vsce package` after installing dependencies. Install the resulting VSIX using **Extensions: Install from VSIX…**.
 
