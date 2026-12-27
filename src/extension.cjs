@@ -1,5 +1,5 @@
 const vscode = require("vscode");
-const { buildCatalog } = require("./catalog.mjs");
+const { buildFileCatalog } = require("@lonyi/lloom-ui/gallery-catalog");
 const { importOptions } = require("./imports.cjs");
 const { registerDesignProject } = require("./design-project.cjs");
 
@@ -35,7 +35,7 @@ function activate(context) {
             open.uri.scheme === "file" && open.isDirty && open.uri.fsPath === path
           )?.getText())
           : undefined;
-        void webview.postMessage({ catalog: buildCatalog(path, source, options) });
+        void webview.postMessage({ catalog: buildFileCatalog(path, source, options) });
       };
       const ready = webview.onDidReceiveMessage(message => {
         if (message === "ready") sendDocument();

@@ -1,5 +1,7 @@
 # lloom for VS Code
 
+The [VS Code designs](docs/README.md) include the project view, single-file gallery, and editor frame.
+
 The project workspace uses a full-height navigation rail. The grouping menu switches the tree and canvas between Pages and Platforms. Double-click an artboard to inspect it, use Flow to review transitions, or use Run to preview a starting page at a configured viewport. New Page creates a .lloom file in the project folder.
 
 Run uses the Region's `default state` when no state is selected. Event annotations such as `@setState` update the current component instance. A page event can navigate to another page when the project's `flows` entry specifies its `event` name.
@@ -28,7 +30,7 @@ To continue in the [Codex plugin](https://github.com/longyi-0x0/lloom-codex), ch
 
 ## Development
 
-Build the [lloom workspace](https://github.com/longyi-0x0/lloom-workspace) with `pnpm install --frozen-lockfile` and `pnpm run build`. For separate checkouts, install dependencies in [lloom-design](https://github.com/longyi-0x0/lloom-design) and set `LLOOM_DESIGN_ROOT` and `LLOOM_SKILLS_ROOT` to the Design and [Skills](https://github.com/longyi-0x0/lloom-skills) checkout paths. Run `npm ci` here, open this repository in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file or run **lloom: Open Design Project** in that window.
+Build the [lloom workspace](https://github.com/longyi-0x0/lloom-workspace) with `pnpm install --frozen-lockfile` and `pnpm run build`. For separate checkouts, build [lloom-ui](https://github.com/longyi-0x0/lloom-ui) and set `LLOOM_UI_ROOT` and `LLOOM_SKILLS_ROOT` to the UI and [Skills](https://github.com/longyi-0x0/lloom-skills) checkout paths. Run `npm ci` here, open this repository in VS Code, and press **F5** to launch the Extension Development Host. Open a `.lloom` file or run **lloom: Open Design Project** in that window.
 
 To build an installable extension, run `npx @vscode/vsce package` after installing dependencies. Install the resulting VSIX using **Extensions: Install from VSIX…**.
 

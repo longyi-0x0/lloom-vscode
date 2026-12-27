@@ -1,0 +1,40 @@
+{
+  "name": "VS Code",
+  "platforms": {
+    "VS Code": {
+      "surface": {
+        "width": 1488,
+        "height": 976,
+        "background": "./frames/editor.svg",
+        "viewport": {
+          "x": 48,
+          "y": 52,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "flows": [
+        {
+          "from": {
+            "page": "工作区/全景"
+          },
+          "to": {
+            "page": "工作区/画布"
+          },
+          "event": "openCanvas",
+          "label": "打开页面画布"
+        },
+        {
+          "from": {
+            "page": "工作区/画布"
+          },
+          "to": {
+            "page": "工作区/全景"
+          },
+          "event": "openOverview",
+          "label": "返回工程全景"
+        }
+      ]
+    }
+  }
+}

@@ -11,19 +11,18 @@ const packageSubpath = /^(?:@[\w.-]+\/)?[\w-][\w.-]*(?:\/[\w-][\w.-]*)+$/;
 
 function importOptions(path, readOpenSource = () => undefined) {
   const loaded = new Map();
-  let resolveRegionSize = projectSizeResolver();
-  const config = findProjectConfig(path);
-  if (config) {
-    try {
-      const source = readOpenSource(config) ?? readFileSync(config, "utf8");
-      resolveRegionSize = projectSizeResolver(readDesignProject(source).platforms);
-    } catch (error) {
-      resolveRegionSize = () => { throw error; };
-    }
-  }
+  const sizes = new Map();
   return {
     id: path,
-    resolveRegionSize,
+    resolveRegionSize(region, importer) {
+      const config = findProjectConfig(importer ?? path);
+      if (!config) return projectSizeResolver()(region);
+      if (!sizes.has(config)) {
+        const source = readOpenSource(config) ?? readFileSync(config, "utf8");
+        sizes.set(config, projectSizeResolver(readDesignProject(source).platforms));
+      }
+      return sizes.get(config)(region);
+    },
     resolveImport(specifier, importer) {
       if (!isLloomFile(specifier)) return;
 
