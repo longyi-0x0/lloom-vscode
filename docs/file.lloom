@@ -1,4 +1,4 @@
-import { Panel, Header, Footer, BuildTrend, BuildTrendLabels, Metric, Badge, Signal, Button } from "../../../packages/lloom-ui/docs/panel.lloom"
+import { Panel, Header, Footer, BuildTrend, BuildTrendLabels, Metric, Badge, Signal, Button } from "../../../packages/lloom-ui/docs/components/panel.lloom"
 
 /// VS Code Dark Modern。宿主在编辑器标题栏提供返回按钮，Webview 从工具栏开始绘制。
 token Workbench = {
