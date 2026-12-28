@@ -34,6 +34,8 @@ Build the [lloom workspace](https://github.com/longyi-0x0/lloom-workspace) with 
 
 To build an installable extension, run `npx @vscode/vsce package` after installing dependencies. Install the resulting VSIX using **Extensions: Install from VSIX…**.
 
+Run `node scripts/install-local-plugin.mjs --setup` in this repository to enable automatic installation. Whenever the local `main` ref moves to a different commit, including after a commit, pull, or reset, the hook builds and installs that revision into VS Code. It also handles updates while another branch is checked out. Run `node scripts/install-local-plugin.mjs` to install the current `HEAD` immediately. Set `LLOOM_VSCODE_BIN` if VS Code is installed at a custom path.
+
 ## Releases
 
 GitHub Actions packages the extension on pull requests. On each push to `main`, it builds and publishes the extension to the Marketplace. If a newer commit reaches `main` before publication, the next run publishes that commit.
