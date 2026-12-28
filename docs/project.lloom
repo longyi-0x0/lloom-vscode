@@ -1,7 +1,7 @@
 import { TreeHeader, TreeAdd, PageBranch, PlatformBranch, PagesHeading, PlatformHeading, TreePage } from "../../../packages/lloom-ui/docs/components/navigation.lloom"
-import { Studio } from "../../../packages/lloom-ui/docs/pages/studio.lloom"
+import { Studio } from "../../../packages/lloom-ui/docs/examples/studio.lloom"
 import { C } from "../../../packages/lloom-ui/docs/components/theme.lloom"
-import { Discover, Album, Player, Queue, Library, Likes, Recent, Search, MiniPlayer, MiniQueue, Widget } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
+import { Discover, Album, Player, Queue, Library, Likes, Recent, Search, MiniPlayer, MiniQueue, Widget } from "../../../packages/lloom-ui/docs/examples/wave.lloom"
 
 /// lloom.design 的 Webview。VS Code 标签栏和状态栏位于视口外。
 @gallery("VS Code")
